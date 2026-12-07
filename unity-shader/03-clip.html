@@ -66,7 +66,7 @@
 </article>
 <article class="card code">
  <div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip_DiscDemo.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div>
- <div class="source-tabs"><button id="tabDemo" class="active">圆盘演示版</button><button id="tabOriginal">原工程源码</button></div>
+ <div class="source-tabs"><button id="tabDemo" class="active">圆盘演示版</button><button id="tabOriginal">原工程源码（对照）</button></div>
  <div class="source-caption" id="sourceCaption">演示版：使用物体局部坐标计算半径，保留原工程两张纹理与 _Cutout / _Speed / _MainColor 参数。</div>
  <div id="code"></div>
  <section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 001 / DEMO</span><b id="noteTitle">圆盘的径向坐标</b></div><p id="explainText">半径直接从模型局部坐标计算，不再把管状模型的 UV 方向误当成圆盘半径。</p></section>
@@ -280,7 +280,7 @@ function tokenClass(t){if(t.startsWith('//'))return'comment';if(t.startsWith('"'
 function highlightLine(line){let out='',last=0;for(const m of line.matchAll(tokenPattern)){out+=escapeHtml(line.slice(last,m.index));const cls=tokenClass(m[0]);out+=cls?'<span class="'+cls+'">'+escapeHtml(m[0])+'</span>':escapeHtml(m[0]);last=m.index+m[0].length;}return out+escapeHtml(line.slice(last));}
 function selectLine(n){activeLine=n;document.querySelectorAll('#code .line').forEach(x=>x.classList.toggle('active',Number(x.dataset.line)===n));const map=activeSource==='demo'?annotationsDemo:annotationsOriginal;const a=map[n]||['Shader 源码','选择代码行查看对应解释。','source'];$('lineRef').textContent='LINE '+String(n).padStart(3,'0')+' / '+a[2].toUpperCase();$('noteTitle').textContent=a[0];$('explainText').textContent=a[1];}
 function renderCode(){const lines=(activeSource==='demo'?demoSource:originalSource).split(/\r?\n/);code.innerHTML='';lines.forEach((line,i)=>{const n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});selectLine(Math.min(activeLine,lines.length));}
-function setSource(which){activeSource=which;activeLine=which==='demo'?57:99;$('tabDemo').classList.toggle('active',which==='demo');$('tabOriginal').classList.toggle('active',which==='original');$('fileName').textContent=which==='demo'?'03_Clip_DiscDemo.shader':'03_Clip.shader';$('sourceCaption').textContent=which==='demo'?'演示版：使用物体局部坐标计算半径，保留原工程两张纹理与 _Cutout / _Speed / _MainColor 参数。':'原工程源码：逐字保留 Assets/Shaders/03_Clip.shader 的原始内容，不对工程文件作修改。';renderCode();}
+function setSource(which){activeSource=which;activeLine=which==='demo'?57:99;$('tabDemo').classList.toggle('active',which==='demo');$('tabOriginal').classList.toggle('active',which==='original');$('fileName').textContent=which==='demo'?'03_Clip_DiscDemo.shader':'03_Clip.shader';$('sourceCaption').textContent=which==='demo'?'演示版：使用物体局部坐标计算半径，保留原工程两张纹理与 _Cutout / _Speed / _MainColor 参数。':'仅查看原工程 Assets/Shaders/03_Clip.shader 的原始代码；左侧实时预览仍运行圆盘径向演示版。';renderCode();}
 $('tabDemo').onclick=()=>setSource('demo');$('tabOriginal').onclick=()=>setSource('original');
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(activeSource==='demo'?demoSource:originalSource);toast('当前代码已复制');}catch(e){toast('浏览器未授权剪贴板');}};
 $('toggle').onclick=()=>{const on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
