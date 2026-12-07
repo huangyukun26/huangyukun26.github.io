@@ -25,7 +25,7 @@
 <article class="card code"><div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div><div id="code"></div><div id="radialCode" hidden></div><section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 099 / FRAGMENT</span><b id="noteTitle">clip()：真正发生裁剪的位置</b></div><p id="explainText">当 gradient - noise - _Cutout 小于 0 时，当前片元会被丢弃，不会写入颜色缓冲。它不是把像素涂成透明色，而是直接不绘制这个片元。</p></section></article>
 </section>
 <section class="below"><article class="info"><div class="eyebrow">CORE LOGIC</div><h2 id="coreTitle">不是透明，而是丢弃片元</h2><p id="coreText">主渐变纹理提供整体推进信号，噪声纹理扰动边界，Cutout 决定片元是否保留。</p><div class="formula" id="coreFormula">gradient = MainTex(uv + time × speed.xy).r × (1 − uv.y)<br>noise = 1 − NoiseMap(uv + time × speed.zw).r<br>clipValue = gradient − noise − Cutout</div></article></section>
-<footer class="footer"><span>CS01_02 / 03 · CLIP</span><span>CLICK CODE LINES FOR ANNOTATIONS · <a href="./index.html">ALL CHAPTERS</a></span></footer>
+<footer class="footer"><span>CS01_02 / 03 · CLIP</span><span>CLICK CODE LINES FOR ANNOTATIONS · <a href="./index.html">CS01_02</a></span></footer>
 </main><div class="toast" id="toast"></div>
 <script id="shader-source" type="text/plain">
 Shader "CS02/Clip" //Shader的真正名字  可以是路径式的格式
@@ -208,7 +208,7 @@ function highlight(s){
 }
 source.forEach((line,i)=>{let n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlight(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});
 function selectLine(n){activeLine=n;document.querySelectorAll("#code .line").forEach(x=>x.classList.toggle("active",Number(x.dataset.line)===n));let a=annotations[n]||["此行源码","选择代码行查看对应的中文解释与渲染流程。",""];$("lineRef").textContent="LINE "+String(n).padStart(3,"0")+" / "+a[2].toUpperCase();$("noteTitle").textContent=a[0];$("explainText").textContent=a[1];}
-document.querySelectorAll(".stages button").forEach(b=>b.onclick=()=>{let m=Number(b.dataset.mode);uniforms.uDebugMode.value=m;if(currentEffect==="radial"){selectRadialLine([radialLine("float4 vertex"),radialLine("float radialDistance"),radialLine("float radius"),radialLine("clip(ringMask)"),radialLine("return _MainColor")][m]||radialLine("clip(ringMask)"));}else{let stage=["output","uv","gradient","noise","clip"][m]||"output";let ls=stages[stage]||[100];selectLine(ls[ls.length-1]);}});
+document.querySelectorAll(".stages button").forEach(b=>b.onclick=()=>{let m=Number(b.dataset.mode);uniforms.uDebugMode.value=m;if(currentEffect==="radial"){selectRadialLine([radialLine("return _MainColor"),radialLine("float3 pos_local"),radialLine("float radialDistance"),radialLine("float radius"),radialLine("clip(ringMask)")][m]||radialLine("clip(ringMask)"));}else{let stage=["output","uv","gradient","noise","clip"][m]||"output";let ls=stages[stage]||[100];selectLine(ls[ls.length-1]);}});
 $('toggle').onclick=()=>{let on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(currentEffect==="radial"?radialSourceText:sourceText);toast("当前 Shader 代码已复制");}catch(e){toast("浏览器未授权剪贴板");}};
 let renderer,scene,camera,controls,mesh,clock,paused=false,elapsed=0;const frustum=4.5;
