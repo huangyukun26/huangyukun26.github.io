@@ -1,33 +1,84 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101312">
 <title>CS01_02 · 03 Clip</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
-:root{--bg:#f2f1ed;--ink:#171b18;--muted:#7c837b;--line:#d9ddd5;--acid:#d9ff56;--dark:#ffffff;--panel:#1c2420;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}button,input,textarea{font:inherit}button{cursor:pointer}.top{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw;position:sticky;top:0;background:#f2f1edeF;backdrop-filter:blur(14px);z-index:5}.brand{font:700 11px var(--mono);letter-spacing:.12em}.brand b{display:inline-grid;place-items:center;background:#171b18;color:var(--acid);width:25px;height:25px;border-radius:7px;margin-right:9px}.top a{color:#596158;text-decoration:none;font:10px var(--mono);letter-spacing:.08em}.page{max-width:1680px;margin:auto;padding:32px 4vw 56px}.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:20px}.eyebrow{font:10px var(--mono);letter-spacing:.15em;color:#737b72}.hero h1{font-size:clamp(38px,5vw,64px);line-height:.96;letter-spacing:-.065em;margin:10px 0;font-weight:650}.hero h1 em{font-style:normal;color:#9da69a}.hero p{max-width:570px;color:#687067;margin:0;font-size:13px}.hero-meta{text-align:right;font:10px var(--mono);color:#747c73;line-height:1.8}.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(460px,.92fr);gap:13px}.card{border-radius:15px;overflow:hidden;min-width:0;box-shadow:0 10px 34px #20282012}.viewer{background:#151b18;color:#edf1e9}.bar{height:52px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}.bar .eyebrow{color:#a1aa9f}.status{font:9px var(--mono);color:#d0d9cb;letter-spacing:.1em}.status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acid);margin-right:8px;box-shadow:0 0 10px var(--acid)}#view{height:clamp(330px,38vw,550px);min-height:330px;position:relative;background:radial-gradient(ellipse at 50% 45%,#38413a,#1b211d 60%,#111614)}#view canvas{display:block;width:100%;height:100%}.view-label{position:absolute;top:15px;left:17px;font:9px var(--mono);color:#9ca79b;letter-spacing:.1em;pointer-events:none}.view-actions{position:absolute;right:14px;top:12px;display:flex;gap:6px}.view-actions button{border:1px solid #ffffff30;background:#ffffff10;color:white;border-radius:7px;width:30px;height:30px}.view-actions button:hover{border-color:var(--acid);color:var(--acid)}.view-foot{padding:10px 16px;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;color:#99a398;font:9px var(--mono);letter-spacing:.07em}.controls{padding:17px 18px 19px;background:#1c2420;border-top:1px solid #ffffff12}.control-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;font-size:11px;font-weight:650;letter-spacing:.06em}.control-head button{background:none;border:1px solid #566154;color:#c5cec0;border-radius:30px;padding:5px 9px;font:9px var(--mono)}.control-head button:hover{border-color:var(--acid);color:var(--acid)}.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}.control label{display:flex;justify-content:space-between;color:#bdc7b9;font-size:10px;margin-bottom:6px}.control output{font:10px var(--mono);color:var(--acid)}input[type=range]{width:100%;accent-color:var(--acid);height:4px}.color-control{display:flex;align-items:center;gap:8px}.color-control input{width:30px;height:22px;border:0;padding:0;background:transparent}.color-control span{font:9px var(--mono);color:#aab5a7}#code[hidden],.control-grid[hidden]{display:none!important}.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}.stages button{background:#232d27;border:1px solid #3a463c;color:#aeb8aa;border-radius:7px;padding:8px 6px;text-align:left}.stages button.active,.stages button:hover{border-color:var(--acid);color:#f3f8eb;background:#303c30}.stages small{display:block;font:8px var(--mono);color:#8d9b88;margin-bottom:3px}.stages strong{font-size:10px;font-weight:550}.code{background:#fff;color:#24292f;display:flex;flex-direction:column;border:1px solid #d0d7de}.filebar{height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d8dee4;background:#f6f8fa}.file{font:10px var(--mono);color:#24292f}.file i{font-style:normal;color:#0969da;border:1px solid #b6d7f5;padding:3px 5px;border-radius:4px;margin-right:8px;background:#ddf4ff}.actions{display:flex;gap:6px}.actions button{background:#fff;border:1px solid #d0d7de;color:#57606a;border-radius:6px;padding:6px 8px;font:8px var(--mono)}.actions button:hover{border-color:#0969da;color:#0969da;background:#f6f8fa}#code{height:clamp(330px,38vw,550px);min-height:330px;overflow:auto;padding:15px 0;background:#fff;scrollbar-width:thin;scrollbar-color:#afb8c1 #f6f8fa}.line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:1px 15px 1px 0;border-left:2px solid transparent;min-height:21px;white-space:pre;font:11px/1.75 var(--mono);color:#24292f;cursor:pointer}.line:hover{background:#f6f8fa}.line.active{background:#ddf4ff;border-left-color:#0969da}.num{text-align:right;color:#8c959f;user-select:none}.line.active .num{color:#0969da}.comment{color:#008000;font-style:italic}.string{color:#a31515}.type{color:#267f99;font-weight:650}.keyword{color:#0000ff;font-weight:650}.number{color:#098658}.directive{color:#af00db;font-weight:650}.builtin{color:#795e26;font-weight:600}.semantic{color:#c586c0;font-weight:650}.property{color:#0070c1}.function{color:#795e26;font-weight:650}.explain{padding:15px 18px 17px;background:#f6f8fa;border-top:1px solid #d8dee4;min-height:124px;color:#24292f}.explain-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}.explain-head span{font:9px var(--mono);letter-spacing:.1em;color:#0969da}.explain-head b{font-size:11px}.explain p{font-size:11px;line-height:1.75;color:#57606a;margin:0}.my-note{border-top:1px solid #ffffff16;margin-top:11px;padding-top:10px}.my-note label{display:flex;justify-content:space-between;font-size:9px;color:#b8c3b4;margin-bottom:6px}.my-note small{font:8px var(--mono);color:#829080}.my-note textarea{width:100%;min-height:48px;resize:vertical;background:#111714;border:1px solid #3a463c;border-radius:7px;padding:8px;color:#e7eee2;font:10px/1.6 var(--sans);outline:none}.my-note textarea:focus{border-color:#b9d95b}.save-row{text-align:right;margin-top:6px}.save-row button{border:1px solid #66715f;background:transparent;color:#c6d0c2;border-radius:6px;padding:5px 10px;font-size:9px}.save-row .save{background:var(--acid);border-color:var(--acid);color:#1a2118;font-weight:700}.below{display:grid;grid-template-columns:1fr;gap:13px;margin-top:13px}.info{border:1px solid var(--line);background:#ffffff80;border-radius:12px;padding:16px 18px}.info h2{font-size:13px;margin:4px 0 7px}.info p{font-size:11px;color:#656d64;line-height:1.8;margin:0}.formula{background:#e8ebe3;padding:10px 12px;border-radius:7px;margin-top:10px;font:10px/1.8 var(--mono);overflow:auto}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#7b8379;font:9px var(--mono)}.footer a{color:inherit;text-decoration:none}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#202a22;color:#eff5e9;border:1px solid #53614e;padding:8px 13px;border-radius:30px;font-size:10px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:1000px){.grid{grid-template-columns:1fr}.hero-meta{display:none}#code{height:440px}.below{grid-template-columns:1fr}}@media(max-width:600px){.effect-switch{grid-template-columns:1fr}.top{height:52px}.page{padding:23px 14px 40px}.hero h1{font-size:43px}.control-grid{grid-template-columns:1fr}.stages{grid-template-columns:repeat(3,1fr)}#view{height:320px}.line{font-size:9px;grid-template-columns:32px minmax(0,1fr);gap:8px}.footer{flex-direction:column}}
-</style>
-</head>
+:root{--bg:#f2f1ed;--ink:#171b18;--line:#d9ddd5;--acid:#d9ff56;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}button,input{font:inherit}button{cursor:pointer}
+.top{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 4vw;position:sticky;top:0;background:#f2f1edeF;backdrop-filter:blur(14px);z-index:5}.brand{font:700 11px var(--mono);letter-spacing:.12em}.brand b{display:inline-grid;place-items:center;background:#171b18;color:var(--acid);width:25px;height:25px;border-radius:7px;margin-right:9px}.top a{color:#596158;text-decoration:none;font:10px var(--mono);letter-spacing:.08em}
+.page{max-width:1680px;margin:auto;padding:32px 4vw 56px}.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:20px}.eyebrow{font:10px var(--mono);letter-spacing:.15em;color:#737b72}.hero h1{font-size:clamp(38px,5vw,64px);line-height:.96;letter-spacing:-.065em;margin:10px 0;font-weight:650}.hero h1 em{font-style:normal;color:#9da69a}.hero p{max-width:620px;color:#687067;margin:0;font-size:13px}.hero-meta{text-align:right;font:10px var(--mono);color:#747c73;line-height:1.8}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(460px,.92fr);gap:13px}.card{border-radius:15px;overflow:hidden;min-width:0;box-shadow:0 10px 34px #20282012}.viewer{background:#151b18;color:#edf1e9}.bar{height:52px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}.bar .eyebrow{color:#a1aa9f}.status{font:9px var(--mono);color:#d0d9cb;letter-spacing:.1em}.status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acid);margin-right:8px;box-shadow:0 0 10px var(--acid)}
+#view{height:clamp(340px,38vw,560px);min-height:340px;position:relative;background:radial-gradient(ellipse at 50% 45%,#38413a,#1b211d 60%,#111614)}#view canvas{display:block;width:100%;height:100%}.view-label{position:absolute;top:15px;left:17px;font:9px var(--mono);color:#9ca79b;letter-spacing:.1em;pointer-events:none}.view-actions{position:absolute;right:14px;top:12px;display:flex;gap:6px}.view-actions button{border:1px solid #ffffff30;background:#ffffff10;color:white;border-radius:7px;width:31px;height:30px}.view-actions button:hover{border-color:var(--acid);color:var(--acid)}.view-foot{padding:10px 16px;border-top:1px solid #ffffff15;display:flex;justify-content:space-between;gap:10px;color:#99a398;font:9px var(--mono);letter-spacing:.07em}
+.demo-actions{display:flex;gap:7px;flex-wrap:wrap;padding:13px 16px 0;background:#1c2420}.demo-actions button{border:1px solid #566154;background:#202923;color:#c5cec0;border-radius:7px;padding:7px 10px;font-size:10px}.demo-actions button.primary{background:var(--acid);border-color:var(--acid);color:#1a2118;font-weight:700}.demo-actions button.active,.demo-actions button:hover{border-color:var(--acid);color:var(--acid)}.demo-actions button.primary:hover{color:#1a2118}
+.controls{padding:16px 18px 19px;background:#1c2420}.control-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px;font-size:11px;font-weight:650;letter-spacing:.06em}.control-head button{background:none;border:1px solid #566154;color:#c5cec0;border-radius:30px;padding:5px 9px;font:9px var(--mono)}.control-head button:hover{border-color:var(--acid);color:var(--acid)}
+.group-title{display:flex;align-items:center;gap:8px;color:#e6eee1;font:9px var(--mono);letter-spacing:.12em;margin:15px 0 9px}.group-title:after{content:"";height:1px;background:#ffffff18;flex:1}.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 20px}.control label{display:flex;justify-content:space-between;gap:8px;color:#bdc7b9;font-size:10px;margin-bottom:5px}.control output{font:10px var(--mono);color:var(--acid);white-space:nowrap}.control input[type=range]{width:100%;accent-color:var(--acid);height:4px}.color-control{display:flex;align-items:center;gap:8px}.color-control input{width:31px;height:22px;border:0;padding:0;background:transparent}.color-control span{font:9px var(--mono);color:#aab5a7}
+.texture-strip{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px 16px 15px;background:#1c2420;border-top:1px solid #ffffff12}.texture-card{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:9px;min-width:0}.texture-card img{width:66px;height:48px;object-fit:cover;border-radius:5px;border:1px solid #ffffff24}.texture-card b{display:block;color:#dfe7dc;font:9px var(--mono);overflow-wrap:anywhere}.texture-card span{display:block;color:#899688;font-size:9px;margin-top:2px}
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:13px 16px 16px;background:#1c2420}.stages button{background:#232d27;border:1px solid #3a463c;color:#aeb8aa;border-radius:7px;padding:8px 6px;text-align:left}.stages button.active,.stages button:hover{border-color:var(--acid);color:#f3f8eb;background:#303c30}.stages small{display:block;font:8px var(--mono);color:#8d9b88;margin-bottom:3px}.stages strong{font-size:10px;font-weight:550}
+.code{background:#fff;color:#24292f;display:flex;flex-direction:column;border:1px solid #d0d7de}.filebar{height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d8dee4;background:#f6f8fa}.file{font:10px var(--mono);color:#24292f}.file i{font-style:normal;color:#0969da;border:1px solid #b6d7f5;padding:3px 5px;border-radius:4px;margin-right:8px;background:#ddf4ff}.actions{display:flex;gap:6px}.actions button,.source-tabs button{background:#fff;border:1px solid #d0d7de;color:#57606a;border-radius:6px;padding:6px 8px;font:8px var(--mono)}.actions button:hover,.source-tabs button:hover{border-color:#0969da;color:#0969da;background:#f6f8fa}.source-tabs{display:flex;gap:6px;padding:9px 12px 0;background:#f6f8fa;border-bottom:1px solid #d8dee4}.source-tabs button{border-radius:6px 6px 0 0;border-bottom:0}.source-tabs button.active{background:#fff;color:#0969da;border-color:#b6d7f5}.source-caption{padding:7px 14px;background:#fff;color:#667085;font-size:9px;border-bottom:1px solid #eef0f2}
+#code{height:clamp(340px,38vw,560px);min-height:340px;overflow:auto;padding:13px 0;background:#fff;scrollbar-width:thin;scrollbar-color:#afb8c1 #f6f8fa}.line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:1px 15px 1px 0;border-left:2px solid transparent;min-height:21px;white-space:pre;font:11px/1.75 var(--mono);color:#24292f;cursor:pointer}.line:hover{background:#f6f8fa}.line.active{background:#ddf4ff;border-left-color:#0969da}.num{text-align:right;color:#8c959f;user-select:none}.line.active .num{color:#0969da}.comment{color:#008000;font-style:italic}.string{color:#a31515}.type{color:#267f99;font-weight:650}.keyword{color:#0000ff;font-weight:650}.number{color:#098658}.directive{color:#af00db;font-weight:650}.semantic{color:#c586c0;font-weight:650}.property{color:#0070c1}.function{color:#795e26;font-weight:650}
+.explain{padding:14px 17px 16px;background:#f6f8fa;border-top:1px solid #d8dee4;min-height:120px;color:#24292f}.explain-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}.explain-head span{font:9px var(--mono);letter-spacing:.1em;color:#0969da}.explain-head b{font-size:11px}.explain p{font-size:11px;line-height:1.75;color:#57606a;margin:0}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.info{border:1px solid var(--line);background:#ffffff80;border-radius:12px;padding:16px 18px;min-width:0}.info h2{font-size:13px;margin:4px 0 7px}.info p{font-size:11px;color:#656d64;line-height:1.8;margin:0}.formula{background:#e8ebe3;padding:10px 12px;border-radius:7px;margin-top:10px;font:10px/1.8 var(--mono);overflow:auto}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#7b8379;font:9px var(--mono)}.footer a{color:inherit;text-decoration:none}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#202a22;color:#eff5e9;border:1px solid #53614e;padding:8px 13px;border-radius:30px;font-size:10px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.hero-meta{display:none}#code{height:470px}.below{grid-template-columns:1fr}}@media(max-width:600px){.top{height:52px}.page{padding:23px 14px 40px}.hero h1{font-size:43px}.control-grid{grid-template-columns:1fr}.stages{grid-template-columns:repeat(3,1fr)}#view{height:320px}.line{font-size:9px;grid-template-columns:32px minmax(0,1fr);gap:8px}.footer{flex-direction:column}.view-foot{font-size:8px}.texture-card{grid-template-columns:54px 1fr}.texture-card img{width:54px;height:42px}}
+</style></head>
 <body>
 <header class="top"><div class="brand"><b>Y.</b>FIELDNOTES / REAL-TIME GRAPHICS</div><a href="./index.html">← CS01_02</a></header>
 <main class="page">
-<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>使用课程工程中的 Gradient03Repeat 与 NoiseClassic01 两张纹理，观察纹理采样如何共同决定片元裁剪。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>FRAGMENT CLIPPING</div></section>
+<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>从一张完整圆盘开始，逐步加入渐变遮罩与噪声，再调整 Cutout，让溶解边界从中心向外推进。预览使用工程原始 Gradient03Repeat 与 NoiseClassic01 纹理。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>RADIAL DISSOLVE</div></section>
 <section class="grid">
-<article class="card viewer"><div class="bar"><span class="eyebrow">01 / LIVE MATERIAL PREVIEW</span><span class="status" id="status">WEBGL INITIALIZING</span></div><div id="view"><div class="view-label" id="viewLabel">OBJECT / TUBE_H · XZ PLANE</div><div class="view-actions"><button id="reset" title="重置视角">↺</button><button id="pause" title="暂停动画">Ⅱ</button></div></div><div class="view-foot"><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span>SOURCE TEXTURES / Gradient03Repeat · NoiseClassic01</span></div>
-<div class="controls"><div class="control-head">MATERIAL CONTROLS <button id="defaults">恢复当前模式参数</button></div><div class="control-grid" id="original-controls">
-<div class="control"><label>Cutout / 溶解阈值 <output id="cutoutV">0.37</output></label><input id="cutout" type="range" min="0" max="1.1" step=".01" value=".37"></div>
-<div class="control"><label>Gradient speed X <output id="sxV">0.30</output></label><input id="sx" type="range" min="-2" max="2" step=".01" value=".3"></div>
-<div class="control"><label>Gradient speed Y <output id="syV">-6.00</output></label><input id="sy" type="range" min="-8" max="8" step=".05" value="-6"></div>
-<div class="control"><label>Noise speed X <output id="szV">0.10</output></label><input id="sz" type="range" min="-2" max="2" step=".01" value=".1"></div>
-<div class="control"><label>Noise speed Y <output id="swV">-1.00</output></label><input id="sw" type="range" min="-3" max="3" step=".01" value="-1"></div>
-<div class="control"><label>Preview color <span class="color-control"><input id="color" type="color" value="#d7ddd5"><span id="colorV">#D7DDD5</span></span></label></div></div></div>
-<div class="stages"><button data-mode="1"><small>01 · VERTEX</small><strong>UV 传递</strong></button><button data-mode="2"><small>02 · SAMPLE A</small><strong>Gradient</strong></button><button data-mode="3"><small>03 · SAMPLE B</small><strong>Noise</strong></button><button data-mode="4" class="active"><small>04 · DISCARD</small><strong>clip()</strong></button><button data-mode="0"><small>05 · OUTPUT</small><strong>最终效果</strong></button></div></div></article>
-<article class="card code"><div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div><div id="code"></div><section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 099 / FRAGMENT</span><b id="noteTitle">clip()：真正发生裁剪的位置</b></div><p id="explainText">当 gradient - noise - _Cutout 小于 0 时，当前片元会被丢弃，不会写入颜色缓冲。它不是把像素涂成透明色，而是直接不绘制这个片元。</p></section></article>
+<article class="card viewer">
+ <div class="bar"><span class="eyebrow">01 / LIVE MATERIAL PREVIEW</span><span class="status" id="status">WEBGL INITIALIZING</span></div>
+ <div id="view"><div class="view-label" id="viewLabel">BASE MESH / SOLID DISC</div><div class="view-actions"><button id="resetView" title="重置视角">↺</button><button id="pause" title="暂停纹理动画">Ⅱ</button></div></div>
+ <div class="view-foot"><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span>DISK / OBJECT-SPACE RADIUS</span></div>
+ <div class="demo-actions"><button id="showBase" class="active">原始素材</button><button id="enableEffect">启用溶解</button><button id="autoDemo" class="primary">▶ 自动演示</button><button id="resetAll">重置参数</button></div>
+ <div class="controls">
+  <div class="control-head">MATERIAL PARAMETERS <button id="defaults">恢复默认参数</button></div>
+  <div class="group-title">DISSOLVE / 溶解</div>
+  <div class="control-grid">
+   <div class="control"><label>_Cutout / 溶解进度 <output id="cutoutV">0.00</output></label><input id="cutout" type="range" min="0" max="1.1" step=".005" value="0"></div>
+   <div class="control"><label>Noise Strength / 噪声影响 <output id="noiseStrengthV">0.18</output></label><input id="noiseStrength" type="range" min="0" max=".45" step=".005" value=".18"></div>
+   <div class="control"><label>_MainColor / 保留颜色 <span class="color-control"><input id="color" type="color" value="#d7ddd5"><span id="colorV">#D7DDD5</span></span></label></div>
+  </div>
+  <div class="group-title">MAIN TEX / 渐变纹理</div>
+  <div class="control-grid">
+   <div class="control"><label>_Speed.x / 渐变速度 X <output id="sxV">0.34</output></label><input id="sx" type="range" min="-2" max="2" step=".01" value=".34"></div>
+   <div class="control"><label>_Speed.y / 渐变速度 Y <output id="syV">0.85</output></label><input id="sy" type="range" min="-2" max="2" step=".01" value=".85"></div>
+   <div class="control"><label>Main Tiling X <output id="mainTXV">1.00</output></label><input id="mainTX" type="range" min=".1" max="5" step=".05" value="1"></div>
+   <div class="control"><label>Main Tiling Y <output id="mainTYV">1.00</output></label><input id="mainTY" type="range" min=".1" max="5" step=".05" value="1"></div>
+   <div class="control"><label>Main Offset X <output id="mainOXV">0.00</output></label><input id="mainOX" type="range" min="-1" max="1" step=".01" value="0"></div>
+   <div class="control"><label>Main Offset Y <output id="mainOYV">0.00</output></label><input id="mainOY" type="range" min="-1" max="1" step=".01" value="0"></div>
+  </div>
+  <div class="group-title">NOISE MAP / 噪声纹理</div>
+  <div class="control-grid">
+   <div class="control"><label>_Speed.z / 噪声速度 X <output id="szV">0.92</output></label><input id="sz" type="range" min="-2" max="2" step=".01" value=".92"></div>
+   <div class="control"><label>_Speed.w / 噪声速度 Y <output id="swV">1.00</output></label><input id="sw" type="range" min="-2" max="2" step=".01" value="1"></div>
+   <div class="control"><label>Noise Tiling X <output id="noiseTXV">2.00</output></label><input id="noiseTX" type="range" min=".1" max="8" step=".05" value="2"></div>
+   <div class="control"><label>Noise Tiling Y <output id="noiseTYV">2.00</output></label><input id="noiseTY" type="range" min=".1" max="8" step=".05" value="2"></div>
+   <div class="control"><label>Noise Offset X <output id="noiseOXV">0.00</output></label><input id="noiseOX" type="range" min="-1" max="1" step=".01" value="0"></div>
+   <div class="control"><label>Noise Offset Y <output id="noiseOYV">0.00</output></label><input id="noiseOY" type="range" min="-1" max="1" step=".01" value="0"></div>
+  </div>
+ </div>
+ <div class="texture-strip">
+  <div class="texture-card"><img src="./assets/Gradient03Repeat.webp" alt="Gradient03Repeat"><div><b>Gradient03Repeat</b><span>工程原始渐变遮罩</span></div></div>
+  <div class="texture-card"><img src="./assets/NoiseClassic01.webp" alt="NoiseClassic01"><div><b>NoiseClassic01</b><span>工程原始噪声纹理</span></div></div>
+ </div>
+ <div class="stages"><button data-mode="1"><small>01 · UV</small><strong>坐标</strong></button><button data-mode="2"><small>02 · GRADIENT</small><strong>渐变</strong></button><button data-mode="3"><small>03 · NOISE</small><strong>噪声</strong></button><button data-mode="4"><small>04 · CLIP</small><strong>裁剪边界</strong></button><button data-mode="0" class="active"><small>05 · OUTPUT</small><strong>最终效果</strong></button></div>
+</article>
+<article class="card code">
+ <div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip_DiscDemo.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div>
+ <div class="source-tabs"><button id="tabDemo" class="active">圆盘演示版</button><button id="tabOriginal">原工程源码</button></div>
+ <div class="source-caption" id="sourceCaption">演示版：使用物体局部坐标计算半径，保留原工程两张纹理与 _Cutout / _Speed / _MainColor 参数。</div>
+ <div id="code"></div>
+ <section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 001 / DEMO</span><b id="noteTitle">圆盘的径向坐标</b></div><p id="explainText">半径直接从模型局部坐标计算，不再把管状模型的 UV 方向误当成圆盘半径。</p></section>
+</article>
 </section>
-<section class="below"><article class="info"><div class="eyebrow">CORE LOGIC</div><h2 id="coreTitle">不是透明，而是丢弃片元</h2><p id="coreText">主渐变纹理提供整体推进信号，噪声纹理扰动边界，Cutout 决定片元是否保留。</p><div class="formula" id="coreFormula">gradient = MainTex(uv + time × speed.xy).r × (1 − uv.y)<br>noise = 1 − NoiseMap(uv + time × speed.zw).r<br>clipValue = gradient − noise − Cutout</div></article></section>
-<footer class="footer"><span>CS01_02 / 03 · CLIP</span><span>CLICK CODE LINES FOR ANNOTATIONS · <a href="./index.html">CS01_02</a></span></footer>
+<section class="below">
+ <article class="info"><div class="eyebrow">CORE LOGIC</div><h2>为什么这次会从中心向外溶解</h2><p>圆盘中心的径向值为 0，边缘为 1。渐变纹理沿半径采样，边缘保留值更高；提高唯一的 _Cutout 阈值时，中心先被裁掉，边界再逐步向外推进。NoiseClassic01 只负责让边缘变得不规则。</p><div class="formula">radius = length(pos_local.xy)<br>gradient = 0.34 + 0.66 × Gradient(radius) × radius<br>noise = (1 − NoiseMap(uv)) × NoiseStrength<br>clipValue = gradient − noise − _Cutout</div></article>
+ <article class="info"><div class="eyebrow">HOW TO USE</div><h2>按这个顺序观察</h2><p>先点「原始素材」看完整圆盘；再点「启用溶解」，逐渐提高 _Cutout。切换「渐变」「噪声」「裁剪边界」可以单独检查每一步。自动演示会从完整圆盘连续推进到完全溶解。</p></article>
+</section>
+<footer class="footer"><span>CS01_02 / 03 · CLIP</span><span>PROJECT TEXTURES · RADIAL UV DEMO · <a href="./index.html">CS01_02</a></span></footer>
 </main><div class="toast" id="toast"></div>
-<script id="shader-source" type="text/plain">
+<script id="source-original" type="text/plain">
 Shader "CS02/Clip" //Shader的真正名字  可以是路径式的格式
 {
 	/*材质球参数及UI面板
@@ -135,110 +186,143 @@ Shader "CS02/Clip" //Shader的真正名字  可以是路径式的格式
 	}
 }
 </script>
+<script id="source-demo" type="text/plain">
+Shader "CS02/Clip/DiscDemo"
+{
+    Properties
+    {
+        _MainTex ("Gradient", 2D) = "white" {}
+        _MainColor ("Main Color", Color) = (0.84, 0.87, 0.84, 1)
+        _NoiseMap ("Noise Map", 2D) = "gray" {}
+        _Cutout ("Cutout", Range(0.0, 1.1)) = 0.0
+        _Speed ("Speed", Vector) = (0.34, 0.85, 0.92, 1.0)
+        _NoiseStrength ("Noise Strength", Range(0.0, 0.45)) = 0.18
+    }
+
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "DisableBatching"="True" }
+        Pass
+        {
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 pos_local : TEXCOORD1;
+            };
+
+            sampler2D _MainTex;
+            float4 _MainTex_ST;
+            sampler2D _NoiseMap;
+            float4 _NoiseMap_ST;
+            float4 _MainColor;
+            float4 _Speed;
+            float _Cutout;
+            float _NoiseStrength;
+
+            v2f vert (appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.uv = v.uv;
+                o.pos_local = v.vertex.xyz;
+                return o;
+            }
+
+            half4 frag (v2f i) : SV_Target
+            {
+                // Disk lies in local XY. Radius: center 0 -> edge 1.
+                half radius = length(i.pos_local.xy);
+
+                // Sample the project's vertical gradient along the radius.
+                float2 gradientUV = float2(i.uv.x, 1.0 - radius) * _MainTex_ST.xy + _MainTex_ST.zw;
+                gradientUV += _Time.y * 0.1f * _Speed.xy;
+                half gradientTex = tex2D(_MainTex, gradientUV).r;
+
+                // A small base keeps the original disk complete at Cutout = 0.
+                half gradient = 0.34 + 0.66 * gradientTex * radius;
+
+                // The original NoiseClassic01 texture perturbs the dissolve edge.
+                float2 noiseUV = i.uv * _NoiseMap_ST.xy + _NoiseMap_ST.zw;
+                noiseUV += _Time.y * 0.1f * _Speed.zw;
+                half noise = (1.0 - tex2D(_NoiseMap, noiseUV).r) * _NoiseStrength;
+
+                clip(gradient - noise - _Cutout);
+                return _MainColor;
+            }
+            ENDCG
+        }
+    }
+}
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const $=id=>document.getElementById(id), view=$('view'), code=$('code');
-const source=$('shader-source').textContent.trim().split(/\r?\n/);
-const annotations={
-10:['_MainTex：渐变遮罩','主纹理不是最终颜色贴图，而是灰度控制图。片元阶段读取它的 R 通道，作为溶解推进的基础信号。','gradient'],
-11:['_MainColor：保留下来的颜色','通过裁剪的片元统一输出这个颜色。它不参与裁剪判定，只决定留下来的表面显示什么颜色。','output'],
-12:['_NoiseMap：噪声遮罩','第二张灰度噪声图负责打破整齐的溶解边界。噪声值经过 1−noise 反转后参与裁剪比较。','noise'],
-13:['_Cutout：溶解阈值','阈值越大，gradient − noise − Cutout 越容易小于 0，被 clip 丢弃的片元越多。','clip'],
-14:['_Speed：两组 UV 滚动速度','xy 控制主渐变纹理；zw 控制噪声纹理。速度乘以时间后加到 UV 上，本质是在移动采样位置。','uv'],
-35:['Pass：一次渲染通道','这个 Shader 只有一个 Pass。顶点和片元程序在这里构成一次完整的 GPU 着色过程。','uv'],
-37:['CGPROGRAM：CG/HLSL 程序入口','从这里开始是 Unity 的着色器程序，结束标记是 ENDCG。','uv'],
-43:['appdata：输入顶点数据','顶点着色器收到的网格属性。POSITION 是模型顶点位置，TEXCOORD0 是第一套 UV。','uv'],
-57:['v2f：顶点到片元的数据通道','vert 输出这个结构体。光栅化会在三角形内部插值这些值，再把插值结果交给 frag。','uv'],
-59:['SV_POSITION：裁剪空间位置','这是顶点着色器必须输出的位置数据，GPU 后续会用它完成裁剪与光栅化。','uv'],
-60:['uv：两组采样坐标','float4 同时装两组二维坐标：xy 留给主渐变纹理，zw 留给噪声纹理。','uv'],
-71:['纹理采样器声明','sampler2D 对应一张二维纹理。_MainTex 与 Properties 里的同名属性建立连接。','gradient'],
-74:['_Speed 的四个分量','xy 与 zw 分别驱动两张纹理。两组速度不同，边界就不会像单张贴图那样机械平移。','uv'],
-75:['噪声纹理采样器','第二张纹理有自己的采样器和 ST 参数，可以独立设置 Tiling 与 Offset。','noise'],
-83:['Object → World','把模型局部顶点乘以 ObjectToWorld 矩阵，转换到世界空间。','uv'],
-84:['World → View','乘相机视图矩阵，转换到相机坐标系。','uv'],
-85:['View → Clip','乘投影矩阵得到裁剪空间位置，准备交给光栅化。三步合起来就是常见的 MVP 变换。','uv'],
-88:['主纹理 UV 变换','原始 UV 乘 _MainTex_ST.xy（Tiling），再加 .zw（Offset）。结果写入 uv.xy。','uv'],
-89:['噪声纹理 UV 变换','同一套模型 UV 经过 NoiseMap 自己的 Tiling/Offset，写入 uv.zw。','uv'],
-91:['传递模型局部位置','将顶点局部坐标传入 v2f。本节 frag 没有使用它，因此不影响最终效果。','uv'],
-95:['frag：逐片元执行','光栅化后，覆盖到的每个片元都会执行这里的逻辑，并得到插值后的 UV。','clip'],
-97:['第一步：采样渐变纹理','按主 UV 加时间偏移采样渐变图 R 通道，再乘 (1−uv.y)，形成主要裁剪信号。','gradient'],
-98:['第二步：采样噪声纹理','噪声图使用另一组 UV 和另一组速度。1−采样值把噪声反转，作为不规则边界扰动。','noise'],
-99:['第三步：clip() 裁剪','当 gradient − noise − Cutout 小于 0 时，当前片元被丢弃。它不是输出透明色，而是不写这个片元。','clip'],
-100:['只给保留片元着色','只有通过 clip 的片元才执行到这里，统一输出 _MainColor。这是 Opaque + clip，而不是透明混合。','output']
-};
-const stages={uv:[43,57,59,60,83,84,85,88,89],gradient:[10,71,97],noise:[12,75,98],clip:[13,99],output:[11,100]};
-let activeLine=99,sourceText=source.join('\n');
-function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-let inBlockComment=false;
-const tokenPattern=/\/\/.*$|"(?:\\.|[^"\\])*"|#[A-Za-z_]\w*|\b(?:SV_POSITION|TEXCOORD\d*|POSITION|NORMAL|COLOR|TANGENT|SV_Target)\b|\b(?:float[1-4]?|half[1-4]?|fixed[1-4]?|sampler2D|samplerCUBE|int|uint|bool|void|struct|float4x4|half4x4)\b|\b(?:Shader|Properties|SubShader|Pass|CGPROGRAM|ENDCG|if|else|return|discard|for|while|true|false)\b|\b(?:tex2D|mul|frac|length|abs|lerp|sin|cos|dot|normalize|saturate|smoothstep|step|UnityObjectToClipPos|clip)\b|\b_[A-Za-z]\w*\b|\b\d+(?:\.\d+)?(?:f|h)?\b/g;
-function tokenClass(t){
- if(t.startsWith("//"))return "comment";
- if(t.startsWith('"'))return "string";
- if(t.startsWith("#"))return "directive";
- if(/^(SV_POSITION|TEXCOORD\d*|POSITION|NORMAL|COLOR|TANGENT|SV_Target)$/.test(t))return "semantic";
- if(/^(float[1-4]?|half[1-4]?|fixed[1-4]?|sampler2D|samplerCUBE|int|uint|bool|void|struct|float4x4|half4x4)$/.test(t))return "type";
- if(/^(tex2D|mul|frac|length|abs|lerp|sin|cos|dot|normalize|saturate|smoothstep|step|UnityObjectToClipPos|clip)$/.test(t))return "function";
- if(/^_[A-Za-z]/.test(t))return "property";
- if(/^\d/.test(t))return "number";
- if(/^(Shader|Properties|SubShader|Pass|CGPROGRAM|ENDCG|if|else|return|discard|for|while|true|false)$/.test(t))return "keyword";
- return "";
+const $=id=>document.getElementById(id),view=$('view'),code=$('code');
+const originalSource=$('source-original').textContent.trim(),demoSource=$('source-demo').textContent.trim();
+let activeSource='demo',activeLine=22,activeStage=0;
+const annotationsDemo={1:['Shader：圆盘溶解演示版','这是网页交互演示用的径向版本。工程原始源码保留在另一个标签中，没有被覆盖。','demo'],6:['_Cutout：唯一的溶解阈值','阈值从 0 增大到 1.1。中心的保留值最低，因此会先从中心开始消失，再向外扩展。','parameter'],8:['_NoiseStrength：边缘扰动强度','这是演示版额外开放的参数，用来直观看到 NoiseClassic01 对裁剪边界的影响。','parameter'],17:['pos_local：模型局部坐标','圆盘在模型局部 XY 平面上，因此可以直接用 length(pos_local.xy) 得到中心到边缘的距离。','vertex'],22:['radius：真正的径向距离','中心为 0，圆盘边缘为 1。它不依赖 UV 展开方向，也不会把模型的 UV 方向误当成半径。','radial'],25:['Gradient03Repeat：沿半径采样','这张工程纹理是从亮到暗的渐变图。这里沿半径方向读取它，让渐变信号与圆盘中心到边缘的距离对应。','gradient'],29:['完整圆盘的起始覆盖值','0.34 是网页演示版的起始覆盖基值，保证 Cutout=0 时先看到完整素材；随后阈值增加，才开始从中心向外溶解。','gradient'],32:['NoiseClassic01：打破整齐边缘','原工程噪声纹理参与边界计算。NoiseStrength 控制它的影响幅度，值越大，边缘越破碎。','noise'],36:['clip()：丢弃片元','gradient - noise - Cutout 小于 0 的片元会被丢弃。通过的片元才会输出 MainColor。','clip'],37:['输出保留区域颜色','这里只给没有被 clip 的片元输出颜色。','output']};
+const annotationsOriginal={1:['Shader 名称','这是工程中的原始 Shader 名称与路径。','source'],10:['_MainTex：渐变纹理','工程中的 Gradient03Repeat，用作溶解推进的渐变控制图。','texture'],11:['_MainColor：保留颜色','通过 clip 的片元最终输出这个颜色。','parameter'],12:['_NoiseMap：噪声纹理','工程中的 NoiseClassic01，用于扰动裁剪边缘。','texture'],13:['_Cutout：溶解阈值','唯一的裁剪阈值。提高它会让更多片元被丢弃。','parameter'],14:['_Speed：四维速度','xy 控制主纹理，zw 控制噪声纹理。','parameter'],57:['v2f：顶点到片元的数据','vert 输出的结构体会被光栅化插值，再传给 frag。','vertex'],60:['uv：两组采样坐标','xy 给主纹理，zw 给噪声纹理。','uv'],91:['传递模型局部位置','把局部顶点坐标传入片元阶段，后续可以在片元阶段计算局部空间关系。','vertex'],97:['采样渐变纹理','主纹理按 UV 和速度采样，读取 R 通道作为渐变信号。','gradient'],98:['采样噪声纹理','第二张纹理用另一组速度采样，1-采样值反转噪声。','noise'],99:['clip()：丢弃片元','gradient - noise - Cutout 小于 0 时，当前片元不再绘制。','clip'],100:['输出 MainColor','只有通过 clip 的片元才会运行到这里。','output']};
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+const tokenPattern=/\/\/.*$|"(?:\\.|[^"\\])*"|#[A-Za-z_]\w*|\b(?:SV_POSITION|TEXCOORD\d*|POSITION|NORMAL|COLOR|TANGENT|SV_Target)\b|\b(?:float[1-4]?|half[1-4]?|fixed[1-4]?|sampler2D|int|uint|bool|void|struct|float4x4|half4x4)\b|\b(?:Shader|Properties|SubShader|Pass|CGPROGRAM|ENDCG|if|else|return|clip|for|while|true|false)\b|\b(?:tex2D|mul|frac|length|abs|lerp|sin|cos|dot|normalize|saturate|smoothstep|step|UnityObjectToClipPos)\b|\b_[A-Za-z]\w*\b|\b\d+(?:\.\d+)?(?:f|h)?\b/g;
+function tokenClass(t){if(t.startsWith('//'))return'comment';if(t.startsWith('"'))return'string';if(t.startsWith('#'))return'directive';if(/^(SV_POSITION|TEXCOORD\d*|POSITION|NORMAL|COLOR|TANGENT|SV_Target)$/.test(t))return'semantic';if(/^(float[1-4]?|half[1-4]?|fixed[1-4]?|sampler2D|int|uint|bool|void|struct|float4x4|half4x4)$/.test(t))return'type';if(/^(tex2D|mul|frac|length|abs|lerp|sin|cos|dot|normalize|saturate|smoothstep|step|UnityObjectToClipPos|clip)$/.test(t))return'function';if(/^_[A-Za-z]/.test(t))return'property';if(/^\d/.test(t))return'number';if(/^(Shader|Properties|SubShader|Pass|CGPROGRAM|ENDCG|if|else|return|for|while|true|false)$/.test(t))return'keyword';return'';}
+function highlightLine(line){let out='',last=0;for(const m of line.matchAll(tokenPattern)){out+=escapeHtml(line.slice(last,m.index));const cls=tokenClass(m[0]);out+=cls?'<span class="'+cls+'">'+escapeHtml(m[0])+'</span>':escapeHtml(m[0]);last=m.index+m[0].length;}return out+escapeHtml(line.slice(last));}
+function selectLine(n){activeLine=n;document.querySelectorAll('#code .line').forEach(x=>x.classList.toggle('active',Number(x.dataset.line)===n));const map=activeSource==='demo'?annotationsDemo:annotationsOriginal;const a=map[n]||['Shader 源码','选择代码行查看对应解释。','source'];$('lineRef').textContent='LINE '+String(n).padStart(3,'0')+' / '+a[2].toUpperCase();$('noteTitle').textContent=a[0];$('explainText').textContent=a[1];}
+function renderCode(){const lines=(activeSource==='demo'?demoSource:originalSource).split(/\r?\n/);code.innerHTML='';lines.forEach((line,i)=>{const n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});selectLine(Math.min(activeLine,lines.length));}
+function setSource(which){activeSource=which;activeLine=which==='demo'?22:99;$('tabDemo').classList.toggle('active',which==='demo');$('tabOriginal').classList.toggle('active',which==='original');$('fileName').textContent=which==='demo'?'03_Clip_DiscDemo.shader':'03_Clip.shader';$('sourceCaption').textContent=which==='demo'?'演示版：使用物体局部坐标计算半径，保留原工程两张纹理与 _Cutout / _Speed / _MainColor 参数。':'原工程源码：逐字保留 Assets/Shaders/03_Clip.shader 的原始内容，不对工程文件作修改。';renderCode();}
+$('tabDemo').onclick=()=>setSource('demo');$('tabOriginal').onclick=()=>setSource('original');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(activeSource==='demo'?demoSource:originalSource);toast('当前代码已复制');}catch(e){toast('浏览器未授权剪贴板');}};
+$('toggle').onclick=()=>{const on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
+let renderer,scene,camera,controls,mesh,clock,elapsed=0,paused=false,clipEnabled=false,autoDemo=false,demoElapsed=0;
+const defaults={cutout:0,noiseStrength:.18,sx:.34,sy:.85,sz:.92,sw:1,mainTX:1,mainTY:1,mainOX:0,mainOY:0,noiseTX:2,noiseTY:2,noiseOX:0,noiseOY:0,color:'#d7ddd5'};
+const params={...defaults};
+const uniforms={uMainTex:{value:null},uNoiseMap:{value:null},uCutout:{value:0},uNoiseStrength:{value:.18},uSpeed:{value:new THREE.Vector4(.34,.85,.92,1)},uMainST:{value:new THREE.Vector4(1,1,0,0)},uNoiseST:{value:new THREE.Vector4(2,2,0,0)},uMainColor:{value:new THREE.Color('#d7ddd5')},uTime:{value:0},uDebugMode:{value:0},uClipEnabled:{value:0}};
+const vertexShader='varying vec2 vUv;\nvarying vec3 vLocal;\nvarying vec3 vNormal;\nvoid main(){\n vUv=uv;\n vLocal=position;\n vNormal=normalize(normalMatrix*normal);\n gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);\n}';
+const fragmentShader='uniform sampler2D uMainTex;\nuniform sampler2D uNoiseMap;\nuniform float uCutout;\nuniform float uNoiseStrength;\nuniform vec4 uSpeed;\nuniform vec4 uMainST;\nuniform vec4 uNoiseST;\nuniform vec3 uMainColor;\nuniform float uTime;\nuniform int uDebugMode;\nuniform int uClipEnabled;\nvarying vec2 vUv;\nvarying vec3 vLocal;\nvarying vec3 vNormal;\nvoid main(){\n float radius=length(vLocal.xy);\n vec2 gradientUV=vec2(vUv.x,1.0-radius)*uMainST.xy+uMainST.zw+uTime*0.1*uSpeed.xy;\n vec2 noiseUV=vUv*uNoiseST.xy+uNoiseST.zw+uTime*0.1*uSpeed.zw;\n float gradientTex=texture2D(uMainTex,gradientUV).r;\n float gradient=0.34+0.66*gradientTex*radius;\n float noise=(1.0-texture2D(uNoiseMap,noiseUV).r)*uNoiseStrength;\n float clipValue=gradient-noise-uCutout;\n if(uDebugMode==1){gl_FragColor=vec4(fract(vUv.x),1.0-radius,0.15,1.0);return;}\n if(uDebugMode==2){gl_FragColor=vec4(vec3(gradient),1.0);return;}\n if(uDebugMode==3){gl_FragColor=vec4(vec3(noise/max(uNoiseStrength,0.0001)),1.0);return;}\n if(uDebugMode==4){gl_FragColor=clipValue>=0.0?vec4(0.24,0.82,0.48,1.0):vec4(0.95,0.28,0.24,1.0);return;}\n if(uClipEnabled==1 && clipValue<0.0)discard;\n float lighting=0.70+0.30*max(dot(normalize(vNormal),normalize(vec3(-0.35,0.85,0.42))),0.0);\n gl_FragColor=vec4(uMainColor*lighting,1.0);\n}';
+function updateUniforms(){uniforms.uCutout.value=params.cutout;uniforms.uNoiseStrength.value=params.noiseStrength;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);uniforms.uMainST.value.set(params.mainTX,params.mainTY,params.mainOX,params.mainOY);uniforms.uNoiseST.value.set(params.noiseTX,params.noiseTY,params.noiseOX,params.noiseOY);uniforms.uMainColor.value.set(params.color);}
+function setBaseMode(){clipEnabled=false;autoDemo=false;uniforms.uClipEnabled.value=0;$('showBase').classList.add('active');$('enableEffect').classList.remove('active');$('viewLabel').textContent='BASE MESH / SOLID DISC';$('status').textContent='ORIGINAL DISC';}
+function setEffectMode(){clipEnabled=true;autoDemo=false;uniforms.uClipEnabled.value=1;uniforms.uDebugMode.value=0;activeStage=0;document.querySelectorAll('.stages button').forEach(x=>x.classList.toggle('active',Number(x.dataset.mode)===0));$('showBase').classList.remove('active');$('enableEffect').classList.add('active');$('viewLabel').textContent='SHADER / RADIAL DISSOLVE';$('status').textContent='DISSOLVE ENABLED';}
+function setCutout(v){params.cutout=Math.max(0,Math.min(1.1,v));$('cutout').value=params.cutout;$('cutoutV').textContent=params.cutout.toFixed(2);uniforms.uCutout.value=params.cutout;}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1700);}
+async function init(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#202724');camera=new THREE.PerspectiveCamera(38,view.clientWidth/view.clientHeight,.1,100);camera.position.set(2.8,2.55,3.5);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(view.clientWidth,view.clientHeight);view.prepend(renderer.domElement);renderer.domElement.style.position='absolute';renderer.domElement.style.inset='0';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.15,0);controls.minDistance=2.2;controls.maxDistance=8;
+ const grid=new THREE.GridHelper(5,24,0x617064,0x344139);grid.position.y=0;grid.material.transparent=true;grid.material.opacity=.22;grid.material.depthWrite=false;scene.add(grid);
+ scene.add(new THREE.HemisphereLight(0xd6e1d6,0x283229,1.35));const light=new THREE.DirectionalLight(0xffffff,1.6);light.position.set(3,5,4);scene.add(light);
+ const geometry=new THREE.CircleGeometry(1.12,256);geometry.computeVertexNormals();
+ const loader=new THREE.TextureLoader();const [main,noise]=await Promise.all([loader.loadAsync('./assets/Gradient03Repeat.webp'),loader.loadAsync('./assets/NoiseClassic01.webp')]);
+ [main,noise].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();});
+ uniforms.uMainTex.value=main;uniforms.uNoiseMap.value=noise;
+ const material=new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,side:THREE.DoubleSide});
+ mesh=new THREE.Mesh(geometry,material);mesh.rotation.x=-Math.PI/2;mesh.position.y=.055;scene.add(mesh);
+ clock=new THREE.Clock();window.addEventListener('resize',resize);
+ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt;if(autoDemo){demoElapsed+=dt;setCutout(Math.min(1.1,demoElapsed/7*1.1));if(demoElapsed>=7){autoDemo=false;$('status').textContent='DEMO COMPLETE';}}}uniforms.uTime.value=elapsed;controls.update();renderer.render(scene,camera);});
+ $('status').textContent='ORIGINAL DISC';setBaseMode();
 }
-function highlight(s){
- if(inBlockComment){
-  const end=s.indexOf("*/");
-  if(end<0)return '<span class="comment">'+esc(s)+'</span>';
-  inBlockComment=false;
-  return '<span class="comment">'+esc(s.slice(0,end+2))+'</span>'+highlight(s.slice(end+2));
- }
- const open=s.indexOf("/*");
- if(open>=0){
-  const close=s.indexOf("*/",open+2);
-  if(close<0){inBlockComment=true;return highlight(s.slice(0,open))+'<span class="comment">'+esc(s.slice(open))+'</span>';}
-  return highlight(s.slice(0,open))+'<span class="comment">'+esc(s.slice(open,close+2))+'</span>'+highlight(s.slice(close+2));
- }
- let out="",last=0;
- for(const m of s.matchAll(tokenPattern)){
-  out+=esc(s.slice(last,m.index));
-  const cls=tokenClass(m[0]);
-  out+=cls?'<span class="'+cls+'">'+esc(m[0])+'</span>':esc(m[0]);
-  last=m.index+m[0].length;
- }
- return out+esc(s.slice(last));
-}
-source.forEach((line,i)=>{let n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlight(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});
-function selectLine(n){activeLine=n;document.querySelectorAll("#code .line").forEach(x=>x.classList.toggle("active",Number(x.dataset.line)===n));let a=annotations[n]||["此行源码","选择代码行查看对应的中文解释与渲染流程。",""];$("lineRef").textContent="LINE "+String(n).padStart(3,"0")+" / "+a[2].toUpperCase();$("noteTitle").textContent=a[0];$("explainText").textContent=a[1];}
-document.querySelectorAll(".stages button").forEach(b=>b.onclick=()=>{let m=Number(b.dataset.mode);uniforms.uDebugMode.value=m;let stage=["output","uv","gradient","noise","clip"][m]||"output";let ls=stages[stage]||[100];selectLine(ls[ls.length-1]);});
-$('toggle').onclick=()=>{let on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(sourceText);toast("原始 Shader 源码已复制");}catch(e){toast("浏览器未授权剪贴板");}};
-let renderer,scene,camera,controls,mesh,clock,paused=false,elapsed=0;const frustum=4.5;
-const params={cutout:.37,sx:.3,sy:-6,sz:.1,sw:-1,color:'#d7ddd5'};
-const uniforms={uCutout:{value:.37},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uNoiseMap:{value:null},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uTime:{value:0},uMainColor:{value:new THREE.Vector4(.843,.866,.835,1)},uDebugMode:{value:0}};
-function tubeGeometry(){let A=192,R=40,p=[],uv=[],idx=[];for(let i=0;i<=A;i++){let u=i/A,t=u*Math.PI*2,major=.92+.075*Math.sin(3*t)+.035*Math.sin(7*t+.8);for(let j=0;j<=R;j++){let v=j/R,q=v*Math.PI*2,r=.205*(1+.22*Math.sin(4*t+1)+.09*Math.sin(7*t+3*q)),rad=major+r*Math.cos(q);p.push(rad*Math.cos(t),rad*Math.sin(t),r*Math.sin(q)+.055*Math.sin(3*t));uv.push(u,v);}}for(let i=0;i<A;i++)for(let j=0;j<R;j++){let a=i*(R+1)+j,b=a+R+1;idx.push(a,b,a+1,b,b+1,a+1);}let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
-function makeMaterial(main,noise){
- let m=new THREE.MeshStandardMaterial({map:main,roughness:.82,metalness:0,side:THREE.DoubleSide,toneMapped:false});
- uniforms.uNoiseMap.value=noise;
- m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,uniforms);
-  s.vertexShader=s.vertexShader
-   .replace('#include <common>','#include <common>\nvarying vec2 vNoiseUv;\nuniform vec4 uNoiseST;')
-   .replace('#include <uv_vertex>','#include <uv_vertex>\nvNoiseUv = uv * uNoiseST.xy + uNoiseST.zw;');
-  s.fragmentShader=s.fragmentShader
-   .replace('#include <common>','#include <common>\nvarying vec2 vNoiseUv;\nuniform sampler2D uNoiseMap;\nuniform vec4 uSpeed;\nuniform float uCutout;\nuniform float uTime;\nuniform vec4 uMainColor;\nuniform int uDebugMode;')
-   .replace('#include <map_fragment>','float gradient = texture2D(map, vMapUv + uTime * 0.1 * uSpeed.xy).r * (1.0 - vMapUv.y);\nfloat noise = 1.0 - texture2D(uNoiseMap, vNoiseUv + uTime * 0.1 * uSpeed.zw).r;\nfloat clipValue = gradient - noise - uCutout;\nif(uDebugMode==1) diffuseColor.rgb = vec3(fract(vMapUv),0.0);\nelse if(uDebugMode==2) diffuseColor.rgb = vec3(gradient);\nelse if(uDebugMode==3) diffuseColor.rgb = vec3(noise);\nelse if(uDebugMode==4) diffuseColor.rgb = clipValue>=0.0 ? vec3(0.36,0.86,0.55) : vec3(0.94,0.30,0.28);\nelse {if(clipValue<0.0) discard;diffuseColor.rgb=uMainColor.rgb;}\ndiffuseColor.a=1.0;');
- };
- m.customProgramCacheKey=()=> 'clip-study-original-project-textures-v1';
- return m;
-}
-function resize(){if(!renderer)return;let w=view.clientWidth,h=view.clientHeight,aspect=w/h;camera.left=-frustum*aspect/2;camera.right=frustum*aspect/2;camera.top=frustum/2;camera.bottom=-frustum/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
-async function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#202724');camera=new THREE.OrthographicCamera(-frustum/2,frustum/2,frustum/2,-frustum/2,.01,100);camera.position.set(3.0,2.25,4.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(view.clientWidth,view.clientHeight);view.prepend(renderer.domElement);renderer.domElement.style.position='absolute';renderer.domElement.style.inset='0';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);let grid=new THREE.GridHelper(5,24,0x617064,0x344139);grid.position.y=-.25;grid.material.transparent=true;grid.material.opacity=.22;grid.material.depthWrite=false;scene.add(grid);scene.add(new THREE.HemisphereLight(0xd6e1d6,0x283229,1.2));let light=new THREE.DirectionalLight(0xffffff,1.6);light.position.set(3,4,4);scene.add(light);const loader=new THREE.TextureLoader();const [main,noise]=await Promise.all([loader.loadAsync("./assets/Gradient03Repeat.webp"),loader.loadAsync("./assets/NoiseClassic01.webp")]);[main,noise].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;});main.repeat.set(1,1);noise.repeat.set(1,1);mesh=new THREE.Mesh(tubeGeometry(),makeMaterial(main,noise));mesh.rotation.set(-Math.PI/2,0,0);scene.add(mesh);clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(()=>{let dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt;}uniforms.uTime.value=elapsed;controls.update();renderer.render(scene,camera);});$('status').textContent='WEBGL READY';}
-function toast(t){let e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1700);}
-try{await init();}catch(e){$('status').textContent='WEBGL UNAVAILABLE';$('view').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;color:#dce5d9;font-size:12px">当前浏览器无法启动 WebGL，请检查硬件加速。</div>');}
-function resetView(){camera.up.set(0,1,0);camera.position.set(3,2.25,4.5);camera.lookAt(0,0,0);controls.target.set(0,0,0);controls.update();}
-$("reset").onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
-[['cutout','cutout','cutoutV'],['sx','sx','sxV'],['sy','sy','syV'],['sz','sz','szV'],['sw','sw','swV']].forEach(([id,key,out])=>$(id).oninput=e=>{params[key]=Number(e.target.value);$(out).textContent=params[key].toFixed(2);uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);});
-$('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();let c=new THREE.Color(params.color);uniforms.uMainColor.value.set(c.r,c.g,c.b,1);};
-$("defaults").onclick=()=>{Object.assign(params,{cutout:.37,sx:.3,sy:-6,sz:.1,sw:-1,color:"#d7ddd5"});[['cutout','cutoutV'],['sx','sxV'],['sy','syV'],['sz','szV'],['sw','swV']].forEach(([id,out])=>{$(id).value=params[id];$(out).textContent=params[id].toFixed(2);});$('color').value=params.color;$('colorV').textContent=params.color.toUpperCase();uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);let c=new THREE.Color(params.color);uniforms.uMainColor.value.set(c.r,c.g,c.b,1);toast('已恢复预览参数');};
-selectLine(99);
-</script>
-</body></html>
+function resize(){if(!renderer)return;const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+function resetView(){camera.position.set(2.8,2.55,3.5);controls.target.set(0,.15,0);controls.update();}
+function resetParams(){Object.assign(params,defaults);document.querySelectorAll('[data-param]').forEach(el=>{const key=el.dataset.param;el.value=params[key];const out=$(el.id+'V');if(out)out.textContent=Number(params[key]).toFixed(2);});$('color').value=params.color;$('colorV').textContent=params.color.toUpperCase();updateUniforms();setBaseMode();uniforms.uDebugMode.value=0;activeStage=0;document.querySelectorAll('.stages button').forEach(x=>x.classList.toggle('active',Number(x.dataset.mode)===0));toast('参数已恢复，圆盘回到原始状态');}
+$('showBase').onclick=()=>setBaseMode();
+$('enableEffect').onclick=()=>setEffectMode();
+$('autoDemo').onclick=()=>{setEffectMode();demoElapsed=0;setCutout(0);autoDemo=true;$('status').textContent='AUTO DISSOLVE';};
+$('resetAll').onclick=resetParams;$('defaults').onclick=resetParams;
+$('resetView').onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
+const paramIds=['cutout','noiseStrength','sx','sy','sz','sw','mainTX','mainTY','mainOX','mainOY','noiseTX','noiseTY','noiseOX','noiseOY'];
+for(const id of paramIds){const el=$(id);el.dataset.param=id;el.oninput=()=>{autoDemo=false;params[id]=Number(el.value);$(id+'V').textContent=params[id].toFixed(2);updateUniforms();if(id==='cutout'||id==='noiseStrength')setEffectMode();};}
+$('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();updateUniforms();};
+document.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{activeStage=Number(b.dataset.mode);document.querySelectorAll('.stages button').forEach(x=>x.classList.toggle('active',x===b));uniforms.uDebugMode.value=activeStage;const line=activeStage===1?22:activeStage===2?25:activeStage===3?32:activeStage===4?36:37;selectLine(line);});
+renderCode();
+try{await init();}catch(e){$('status').textContent='WEBGL UNAVAILABLE';$('view').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;color:#dce5d9;font-size:12px">当前浏览器无法启动 WebGL，请检查硬件加速。</div>');console.error(e);}
+</script></body></html>
