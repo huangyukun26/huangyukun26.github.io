@@ -209,55 +209,85 @@ $("reset").onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').t
 $('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();let c=new THREE.Color(params.color);uniforms.uMainColor.value.set(c.r,c.g,c.b,1);};
 $("defaults").onclick=()=>{if(currentEffect==="radial"){params.ringWidth=.018;params.waveSpeed=.25;$("ringWidth").value=.018;$("ringWidthV").textContent=".018";$("waveSpeed").value=.25;$("waveSpeedV").textContent=".25";uniforms.uRingWidth.value=.018;uniforms.uWaveSpeed.value=.25;toast("已恢复圆环水波参数");return;}Object.assign(params,{cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,color:"#000000"});[['cutout','cutoutV'],['sx','sxV'],['sy','syV'],['sz','szV'],['sw','swV']].forEach(([id,out])=>{$(id).value=params[id];$(out).textContent=params[id].toFixed(2);});$('color').value='#000000';$('colorV').textContent='#000000';uniforms.uCutout.value=0;uniforms.uSpeed.value.set(.3,-6,.1,-1);uniforms.uMainColor.value.set(0,0,0,1);toast('已恢复工程材质参数');};
 
-const radialSourceText = String.raw`// 扩展实验：圆环水波（非原课程源码）
-Properties
-{
-    _MainColor ("Main Color", Color) = (1,1,1,1)
-    _RingWidth ("Ring Width", Range(0.005,0.06)) = 0.018
-    _WaveSpeed ("Wave Speed", Range(0.05,1.2)) = 0.25
-}
-
-float4 _MainColor;
-float _RingWidth;
-float _WaveSpeed;
-
-half4 frag(v2f i) : SV_Target
-{
-    // 1. 圆心：UV 空间中心
-    float2 center = float2(0.5, 0.5);
-
-    // 2. 当前片元到圆心的距离
-    float distanceToCenter = length(i.uv - center);
-
-    // 3. 随时间向外增长的半径
-    float radius = frac(_Time.y * _WaveSpeed) * 0.72;
-
-    // 4. 只保留当前半径附近的一圈
-    float ringMask = _RingWidth - abs(distanceToCenter - radius);
-
-    // 5. 环外片元被丢弃
-    clip(ringMask);
-
-    return _MainColor;
-}`;
+const radialSourceText = [
+'Shader "CS02/Clip/RingWave"',
+'{',
+'    Properties',
+'    {',
+'        _MainColor ("Main Color", Color) = (1,1,1,1)',
+'        _RingWidth ("Ring Width", Range(0.01,0.12)) = 0.045',
+'        _WaveSpeed ("Wave Speed", Range(0.1,2.0)) = 0.8',
+'        _RingMin ("Ring Inner Radius", Float) = 0.54',
+'        _RingMax ("Ring Outer Radius", Float) = 1.30',
+'    }',
+'    SubShader',
+'    {',
+'        Pass',
+'        {',
+'            CGPROGRAM',
+'            #pragma vertex vert',
+'            #pragma fragment frag',
+'            #include "UnityCG.cginc"',
+'',
+'            struct appdata',
+'            {',
+'                float4 vertex : POSITION;',
+'                half2 texcoord0 : TEXCOORD0;',
+'            };',
+'',
+'            struct v2f',
+'            {',
+'                float4 pos : SV_POSITION;',
+'                float2 uv : TEXCOORD0;',
+'                float3 pos_local : TEXCOORD1;',
+'            };',
+'',
+'            float4 _MainColor;',
+'            float _RingWidth;',
+'            float _WaveSpeed;',
+'            float _RingMin;',
+'            float _RingMax;',
+'',
+'            v2f vert(appdata v)',
+'            {',
+'                v2f o;',
+'                o.pos = UnityObjectToClipPos(v.vertex);',
+'                o.uv = v.texcoord0;',
+'                o.pos_local = v.vertex.xyz;',
+'                return o;',
+'            }',
+'',
+'            half4 frag(v2f i) : SV_Target',
+'            {',
+'                float radialDistance = length(i.pos_local.xy);',
+'                float radius = lerp(_RingMin, _RingMax, frac(_Time.y * _WaveSpeed));',
+'                float ringMask = _RingWidth - abs(radialDistance - radius);',
+'                clip(ringMask);',
+'                return _MainColor;',
+'            }',
+'            ENDCG',
+'        }',
+'    }',
+'}'
+].join('\n');
 const radialLines=radialSourceText.split(/\r?\n/);
+const radialLine=(needle)=>radialLines.findIndex(x=>x.includes(needle))+1;
 const radialNotes={
-1:["扩展实验，不是原课源码","这是基于本节 clip() 思路新增的径向水波版本。","intro"],
-3:["圆环颜色参数","决定通过裁剪的片元最终输出什么颜色。","params"],
-4:["圆环宽度参数","控制波前的厚度，数值越大，留下来的圆环越宽。","params"],
-5:["扩散速度参数","控制半径增长速度，不改变圆环宽度。","params"],
-16:["定义 UV 圆心","选择 (0.5, 0.5)，也就是平面纹理坐标的中心。","center"],
-19:["计算径向距离","length() 计算当前 UV 与圆心之间的欧氏距离。所有等距点组成圆。","distance"],
-22:["让半径随时间增长","frac() 将增长值限制在 0 到 1，形成循环向外扩散的波前。","radius"],
-25:["构造圆环遮罩","abs(distance - radius) 越小，说明像素越靠近当前波前；_RingWidth 决定保留带宽。","mask"],
-28:["clip() 只保留圆环","ringMask 小于 0 的片元被丢弃，只有半径附近的一圈留下来。","clip"],
-30:["输出圆环颜色","只有通过 clip 的片元才会执行到这里。","output"]
+ [radialLine('float4 vertex')]:["输入模型顶点","POSITION 读取模型本身的顶点坐标。","vertex"],
+ [radialLine('float3 pos_local')]:["传递模型局部坐标","把原始模型坐标送到片元阶段，水波计算沿用环形网格自己的坐标系。","vertex"],
+ [radialLine('o.pos_local =')]:["保留局部位置","这里沿用原课程 03_Clip.shader 的 pos_local 传递方式。","vertex"],
+ [radialLine('float radialDistance')]:["计算到环心的距离","length(i.pos_local.xy) 使用模型局部 XY 平面计算半径，与环形网格的平面方向一致。","distance"],
+ [radialLine('float radius')]:["推动水波半径","半径从环形模型的内侧向外侧推进，_WaveSpeed 控制推进速度。","radius"],
+ [radialLine('float ringMask')]:["生成窄环遮罩","只保留当前半径附近、宽度为 _RingWidth 的一圈片元。","mask"],
+ [radialLine('clip(ringMask)')]:["clip() 裁剪环外区域","环带以外的片元被丢弃，留下沿模型环形结构移动的波前。","clip"],
+ [radialLine('return _MainColor')]:["输出保留区域","通过裁剪的环带输出材质颜色。","output"]
 };
 function selectRadialLine(n){
  document.querySelectorAll("#radialCode .line").forEach(x=>x.classList.toggle("active",Number(x.dataset.line)===n));
- const a=radialNotes[n]||["圆环水波扩展代码","点击其他代码行查看对应解释。",""];
- $("lineRef").textContent="LINE "+String(n).padStart(3,"0")+" / RADIAL";
- $("noteTitle").textContent=a[0];$("explainText").textContent=a[1];
+ const a=radialNotes[n]||["环形水波代码","选择代码行查看对应解释。",""];
+ $("lineRef").textContent="LINE "+String(n).padStart(3,"0")+" / RING WAVE";
+ $("noteTitle").textContent=a[0];
+ $("explainText").textContent=a[1];
 }
 radialLines.forEach((line,i)=>{
  const n=i+1,row=document.createElement("div");row.className="line";row.dataset.line=n;
