@@ -20,7 +20,7 @@
 <div class="control"><label>Gradient speed Y <output id="syV">-6.00</output></label><input id="sy" type="range" min="-8" max="8" step=".05" value="-6"></div>
 <div class="control"><label>Noise speed X <output id="szV">0.10</output></label><input id="sz" type="range" min="-2" max="2" step=".01" value=".1"></div>
 <div class="control"><label>Noise speed Y <output id="swV">-1.00</output></label><input id="sw" type="range" min="-3" max="3" step=".01" value="-1"></div>
-<div class="control"><label>Preview color <span class="color-control"><input id="color" type="color" value="#d7ddd5"><span id="colorV">#D7DDD5</span></span></label></div></div><div id="radial-controls" hidden><div class="control-grid"><div class="control"><label>Ring width / 圆环宽度 <output id="ringWidthV">0.018</output></label><input id="ringWidth" type="range" min="0.005" max="0.06" step="0.001" value="0.018"></div><div class="control"><label>Wave speed / 扩散速度 <output id="waveSpeedV">0.25</output></label><input id="waveSpeed" type="range" min="0.05" max="1.2" step="0.01" value="0.25"></div></div><p class="mode-hint">圆环半径随时间增长；clip() 只保留圆环宽度范围内的片元。切换到俯视角观察扩散。</p></div></div>
+<div class="control"><label>Preview color <span class="color-control"><input id="color" type="color" value="#d7ddd5"><span id="colorV">#D7DDD5</span></span></label></div></div><div id="radial-controls" hidden><div class="control-grid"><div class="control"><label>Ring width / 圆环宽度 <output id="ringWidthV">0.045</output></label><input id="ringWidth" type="range" min="0.01" max="0.12" step="0.001" value="0.045"></div><div class="control"><label>Wave speed / 扩散速度 <output id="waveSpeedV">0.8</output></label><input id="waveSpeed" type="range" min="0.1" max="2" step="0.01" value="0.8"></div></div></div></div>
 <div class="stages"><button data-mode="1"><small>01 · VERTEX</small><strong>UV 传递</strong></button><button data-mode="2"><small>02 · SAMPLE A</small><strong>Gradient</strong></button><button data-mode="3"><small>03 · SAMPLE B</small><strong>Noise</strong></button><button data-mode="4" class="active"><small>04 · DISCARD</small><strong>clip()</strong></button><button data-mode="0"><small>05 · OUTPUT</small><strong>最终效果</strong></button></div></div></article>
 <article class="card code"><div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div><div id="code"></div><div id="radialCode" hidden></div><section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 099 / FRAGMENT</span><b id="noteTitle">clip()：真正发生裁剪的位置</b></div><p id="explainText">当 gradient - noise - _Cutout 小于 0 时，当前片元会被丢弃，不会写入颜色缓冲。它不是把像素涂成透明色，而是直接不绘制这个片元。</p></section></article>
 </section>
@@ -173,12 +173,12 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function highlight(s){let v=esc(s);if(/^\s*\/\//.test(s)||s.includes('//')){let i=v.indexOf('//');if(i>=0)return v.slice(0,i)+'<span class="comment">'+v.slice(i)+'</span>';}v=v.replace(/("[^"]*")/g,'<span class="string">$1</span>').replace(/\b(float4|float3|float2|float|half4|half3|half2|half|sampler2D|struct|void|return|clip)\b/g,'<span class="type">$1</span>').replace(/\b(if|else)\b/g,'<span class="keyword">$1</span>').replace(/\b(\d+(\.\d+)?f?)\b/g,'<span class="number">$1</span>');return v;}
 source.forEach((line,i)=>{let n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlight(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});
 function selectLine(n){activeLine=n;document.querySelectorAll("#code .line").forEach(x=>x.classList.toggle("active",Number(x.dataset.line)===n));let a=annotations[n]||["此行源码","选择代码行查看对应的中文解释与渲染流程。",""];$("lineRef").textContent="LINE "+String(n).padStart(3,"0")+" / "+a[2].toUpperCase();$("noteTitle").textContent=a[0];$("explainText").textContent=a[1];}
-document.querySelectorAll(".stages button").forEach(b=>b.onclick=()=>{let m=Number(b.dataset.mode);uniforms.uDebugMode.value=m;if(currentEffect==="radial"){selectRadialLine([30,16,19,22,28][m]||28);}else{let stage=["output","uv","gradient","noise","clip"][m]||"output";let ls=stages[stage]||[100];selectLine(ls[ls.length-1]);}});
+document.querySelectorAll(".stages button").forEach(b=>b.onclick=()=>{let m=Number(b.dataset.mode);uniforms.uDebugMode.value=m;if(currentEffect==="radial"){selectRadialLine([radialLine("float4 vertex"),radialLine("float radialDistance"),radialLine("float radius"),radialLine("clip(ringMask)"),radialLine("return _MainColor")][m]||radialLine("clip(ringMask)"));}else{let stage=["output","uv","gradient","noise","clip"][m]||"output";let ls=stages[stage]||[100];selectLine(ls[ls.length-1]);}});
 $('toggle').onclick=()=>{let on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(currentEffect==="radial"?radialSourceText:sourceText);toast("当前 Shader 代码已复制");}catch(e){toast("浏览器未授权剪贴板");}};
 let renderer,scene,camera,controls,mesh,clock,paused=false,elapsed=0;const frustum=4.5;
 const params={cutout:.37,sx:.3,sy:-6,sz:.1,sw:-1,color:'#d7ddd5'};
-const uniforms={uCutout:{value:.37},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uNoiseMap:{value:null},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uTime:{value:0},uMainColor:{value:new THREE.Vector4(.843,.866,.835,1)},uDebugMode:{value:0},uEffectMode:{value:0},uRingWidth:{value:.018},uWaveSpeed:{value:.25}};
+const uniforms={uCutout:{value:.37},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uNoiseMap:{value:null},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uTime:{value:0},uMainColor:{value:new THREE.Vector4(.843,.866,.835,1)},uDebugMode:{value:0},uEffectMode:{value:0},uRingWidth:{value:.045},uWaveSpeed:{value:.8}};
 function texture(canvas){let t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;return t;}
 function gradientTexture(){let c=document.createElement('canvas');c.width=c.height=512;let x=c.getContext('2d'),im=x.createImageData(512,512);for(let y=0;y<512;y++){let v=Math.round(Math.pow(Math.sin(Math.PI*y/511),.82)*255);for(let a=0;a<512;a++){let k=(y*512+a)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255;}}x.putImageData(im,0,0);return texture(c);}
 function noiseTexture(){let c=document.createElement('canvas');c.width=c.height=256;let x=c.getContext('2d'),im=x.createImageData(256,256),seed=9137,rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296),grids=[4,8,16,32,64].map(n=>({n,a:Array.from({length:n*n},rand)})),sm=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;for(let y=0;y<256;y++)for(let xx=0;xx<256;xx++){let sum=0,ws=0;grids.forEach((g,i)=>{let fx=xx/256*g.n,fy=y/256*g.n,ix=Math.floor(fx),iy=Math.floor(fy),tx=sm(fx-ix),ty=sm(fy-iy),at=(a,b)=>g.a[((b%g.n+g.n)%g.n)*g.n+(a%g.n+g.n)%g.n],v=lerp(lerp(at(ix,iy),at(ix+1,iy),tx),lerp(at(ix,iy+1),at(ix+1,iy+1),tx),ty),w=1/Math.pow(2,i);sum+=v*w;ws+=w;});let v=Math.round(sum/ws*255),k=(y*256+xx)*4;im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255;}x.putImageData(im,0,0);return texture(c);}
@@ -207,7 +207,7 @@ function resetView(){camera.up.set(0,1,0);camera.position.set(3,2.25,4.5);camera
 $("reset").onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
 [['cutout','cutout','cutoutV'],['sx','sx','sxV'],['sy','sy','syV'],['sz','sz','szV'],['sw','sw','swV']].forEach(([id,key,out])=>$(id).oninput=e=>{params[key]=Number(e.target.value);$(out).textContent=params[key].toFixed(2);uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);});
 $('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();let c=new THREE.Color(params.color);uniforms.uMainColor.value.set(c.r,c.g,c.b,1);};
-$("defaults").onclick=()=>{if(currentEffect==="radial"){params.ringWidth=.018;params.waveSpeed=.25;$("ringWidth").value=.018;$("ringWidthV").textContent=".018";$("waveSpeed").value=.25;$("waveSpeedV").textContent=".25";uniforms.uRingWidth.value=.018;uniforms.uWaveSpeed.value=.25;toast("已恢复圆环水波参数");return;}Object.assign(params,{cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,color:"#000000"});[['cutout','cutoutV'],['sx','sxV'],['sy','syV'],['sz','szV'],['sw','swV']].forEach(([id,out])=>{$(id).value=params[id];$(out).textContent=params[id].toFixed(2);});$('color').value='#000000';$('colorV').textContent='#000000';uniforms.uCutout.value=0;uniforms.uSpeed.value.set(.3,-6,.1,-1);uniforms.uMainColor.value.set(0,0,0,1);toast('已恢复工程材质参数');};
+$("defaults").onclick=()=>{if(currentEffect==="radial"){params.ringWidth=.045;params.waveSpeed=.8;$("ringWidth").value=.045;$("ringWidthV").textContent=".045";$("waveSpeed").value=.8;$("waveSpeedV").textContent=".8";uniforms.uRingWidth.value=.045;uniforms.uWaveSpeed.value=.8;toast("已恢复圆环水波参数");return;}Object.assign(params,{cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,color:"#000000"});[['cutout','cutoutV'],['sx','sxV'],['sy','syV'],['sz','szV'],['sw','swV']].forEach(([id,out])=>{$(id).value=params[id];$(out).textContent=params[id].toFixed(2);});$('color').value='#000000';$('colorV').textContent='#000000';uniforms.uCutout.value=0;uniforms.uSpeed.value.set(.3,-6,.1,-1);uniforms.uMainColor.value.set(0,0,0,1);toast('已恢复工程材质参数');};
 
 const radialSourceText = [
 'Shader "CS02/Clip/RingWave"',
@@ -297,20 +297,27 @@ radialLines.forEach((line,i)=>{
 function switchEffect(mode){
  currentEffect=mode;
  const radial=mode==="radial";
- $("modeOriginal").classList.toggle("active",!radial);$("modeRadial").classList.toggle("active",radial);
- $("original-controls").hidden=radial;$("radial-controls").hidden=!radial;
- $("code").hidden=radial;$("radialCode").hidden=!radial;
- $("fileName").textContent=radial?"03_Clip_RingWave.shader":"03_Clip.shader · ORIGINAL";
- $("viewLabel").textContent=radial?"OBJECT / TUBE_H · XZ PLANE":"OBJECT / TUBE_H MESH";
- $("coreTitle").textContent=radial?"用距离场定义一圈波前":"不是透明，而是丢弃片元";
- $("coreText").textContent=radial?"每个片元先计算到 UV 圆心的距离，再与随时间增长的半径比较。只有距离半径足够近的片元会留下，因此形成向外扩张的圆环。":"主渐变纹理提供整体推进信号，噪声纹理扰动边界，Cutout 决定片元是否保留。";
- $("coreFormula").innerHTML=radial?"d = length(uv − center)<br>radius = frac(time × speed) × 0.72<br>ringMask = width − abs(d − radius)<br>clip(ringMask)":"gradient = MainTex(uv + time × speed.xy).r × (1 − uv.y)<br>noise = 1 − NoiseMap(uv + time × speed.zw).r<br>clipValue = gradient − noise − Cutout";
- mesh.visible=true;uniforms.uEffectMode.value=radial?1:0;uniforms.uDebugMode.value=0;
- const labels=radial?["UV 坐标","径向距离","扩散半径","Ring mask","圆环输出"]:["UV 传递","Gradient","Noise","clip()","最终效果"];
+ $("modeOriginal").classList.toggle("active",!radial);
+ $("modeRadial").classList.toggle("active",radial);
+ $("original-controls").hidden=radial;
+ $("radial-controls").hidden=!radial;
+ $("code").hidden=radial;
+ $("radialCode").hidden=!radial;
+ $("fileName").textContent=radial?"03_Clip_RingWave.shader":"03_Clip.shader";
+ $("viewLabel").textContent="OBJECT / TUBE_H · XZ PLANE";
+ $("coreTitle").textContent=radial?"沿环形模型的局部坐标推进":"不是透明，而是丢弃片元";
+ $("coreText").textContent=radial?"片元读取模型局部位置，以 length(pos_local.xy) 计算到环心的距离。波前半径从环形模型内侧向外侧推进，只保留当前半径附近的一圈。":"主渐变纹理提供整体推进信号，噪声纹理扰动边界，Cutout 决定片元是否保留。";
+ $("coreFormula").innerHTML=radial?"d = length(pos_local.xy)<br>radius = lerp(ringMin, ringMax, frac(time × speed))<br>ringMask = ringWidth − abs(d − radius)<br>clip(ringMask)":"gradient = MainTex(uv + time × speed.xy).r × (1 − uv.y)<br>noise = 1 − NoiseMap(uv + time × speed.zw).r<br>clipValue = gradient − noise − Cutout";
+ mesh.visible=true;
+ uniforms.uEffectMode.value=radial?1:0;
+ uniforms.uDebugMode.value=0;
+ const labels=radial?["模型坐标","径向距离","波前半径","环带裁剪","最终效果"]:["UV 传递","Gradient","Noise","clip()","最终效果"];
+ const small=radial?["01 · LOCAL","02 · DISTANCE","03 · RADIUS","04 · CLIP","05 · OUTPUT"]:["01 · VERTEX","02 · SAMPLE A","03 · SAMPLE B","04 · CLIP","05 · OUTPUT"];
  document.querySelectorAll(".stages button strong").forEach((el,i)=>el.textContent=labels[i]);
- document.querySelectorAll(".stages button").forEach((b,i)=>b.querySelector("small").textContent=radial?["01 · UV","02 · DISTANCE","03 · RADIUS","04 · DISCARD","05 · OUTPUT"][i]:["01 · VERTEX","02 · SAMPLE A","03 · SAMPLE B","04 · DISCARD","05 · OUTPUT"][i]);
+ document.querySelectorAll(".stages button").forEach((el,i)=>el.querySelector("small").textContent=small[i]);
  resetView();
- if(radial)selectRadialLine(28);else selectLine(99);
+ if(radial)selectRadialLine(radialLine("clip(ringMask)"));
+ else selectLine(99);
 }
 $("modeOriginal").onclick=()=>switchEffect("original");
 $("modeRadial").onclick=()=>switchEffect("radial");
