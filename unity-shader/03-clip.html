@@ -188,12 +188,13 @@ function resize(){if(!renderer)return;let w=view.clientWidth,h=view.clientHeight
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color('#202724');camera=new THREE.OrthographicCamera(-frustum/2,frustum/2,frustum/2,-frustum/2,.01,100);camera.position.set(3.0,2.25,4.5);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(view.clientWidth,view.clientHeight);view.prepend(renderer.domElement);renderer.domElement.style.position='absolute';renderer.domElement.style.inset='0';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);let grid=new THREE.GridHelper(5,24,0x617064,0x344139);grid.position.y=-.85;grid.material.transparent=true;grid.material.opacity=.22;grid.material.depthWrite=false;scene.add(grid);scene.add(new THREE.HemisphereLight(0xd6e1d6,0x283229,1.2));let light=new THREE.DirectionalLight(0xffffff,1.6);light.position.set(3,4,4);scene.add(light);let main=gradientTexture(),noise=noiseTexture();mesh=new THREE.Mesh(tubeGeometry(),makeMaterial(main,noise));mesh.rotation.x=.15;mesh.rotation.z=.1;scene.add(mesh);radialMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.5,1,1),makeMaterial(main,noise));radialMesh.rotation.x=-Math.PI/2;radialMesh.position.y=-.835;radialMesh.visible=false;scene.add(radialMesh);clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.setAnimationLoop(()=>{let dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt;mesh.rotation.y+=dt*.11;}uniforms.uTime.value=elapsed;controls.update();renderer.render(scene,camera);});$('status').textContent='WEBGL READY';}
 function toast(t){let e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1700);}
 try{init();}catch(e){$('status').textContent='WEBGL UNAVAILABLE';$('view').insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;color:#dce5d9;font-size:12px">当前浏览器无法启动 WebGL，请检查硬件加速。</div>');}
-function resetView(){if(currentEffect==="radial"){camera.up.set(0,0,-1);camera.position.set(0,4.8,.001);}else{camera.up.set(0,1,0);camera.position.set(3,2.25,4.5);}camera.lookAt(0,0,0);controls.target.set(0,0,0);controls.update();}\n$("reset").onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
+function resetView(){if(currentEffect==="radial"){camera.up.set(0,0,-1);camera.position.set(0,4.8,.001);}else{camera.up.set(0,1,0);camera.position.set(3,2.25,4.5);}camera.lookAt(0,0,0);controls.target.set(0,0,0);controls.update();}
+$("reset").onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
 [['cutout','cutout','cutoutV'],['sx','sx','sxV'],['sy','sy','syV'],['sz','sz','szV'],['sw','sw','swV']].forEach(([id,key,out])=>$(id).oninput=e=>{params[key]=Number(e.target.value);$(out).textContent=params[key].toFixed(2);uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);});
 $('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();let c=new THREE.Color(params.color);uniforms.uMainColor.value.set(c.r,c.g,c.b,1);};
 $("defaults").onclick=()=>{if(currentEffect==="radial"){params.ringWidth=.018;params.waveSpeed=.25;$("ringWidth").value=.018;$("ringWidthV").textContent=".018";$("waveSpeed").value=.25;$("waveSpeedV").textContent=".25";uniforms.uRingWidth.value=.018;uniforms.uWaveSpeed.value=.25;toast("已恢复圆环水波参数");return;}Object.assign(params,{cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,color:"#000000"});[['cutout','cutoutV'],['sx','sxV'],['sy','syV'],['sz','szV'],['sw','swV']].forEach(([id,out])=>{$(id).value=params[id];$(out).textContent=params[id].toFixed(2);});$('color').value='#000000';$('colorV').textContent='#000000';uniforms.uCutout.value=0;uniforms.uSpeed.value.set(.3,-6,.1,-1);uniforms.uMainColor.value.set(0,0,0,1);toast('已恢复工程材质参数');};
 
-const radialSourceText = String.raw\`// 扩展实验：圆环水波（非原课程源码）
+const radialSourceText = String.raw`// 扩展实验：圆环水波（非原课程源码）
 Properties
 {
     _MainColor ("Main Color", Color) = (1,1,1,1)
@@ -223,7 +224,7 @@ half4 frag(v2f i) : SV_Target
     clip(ringMask);
 
     return _MainColor;
-}\`;
+}`;
 const radialLines=radialSourceText.split(/\r?\n/);
 const radialNotes={
 1:["扩展实验，不是原课源码","这是基于本节 clip() 思路新增的径向水波版本。","intro"],
