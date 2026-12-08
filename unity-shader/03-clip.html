@@ -32,7 +32,7 @@
 <body>
 <header class="top"><div class="brand"><b>Y.</b>FIELDNOTES / REAL-TIME GRAPHICS</div><a href="./index.html">← CS01_02</a></header>
 <main class="page">
-<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>原始 Shader 与蓝色渐变水波。在同一圆盘模型上观察纹理采样、片元裁剪和颜色渐变。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>FRAGMENT CLIPPING</div></section>
+<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>原始纹理裁剪与水面着色。通过裁剪边界生成细薄水沫，并在保留区域加入蓝色渐变与流动细节。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>FRAGMENT CLIPPING</div></section>
 <section class="grid">
 <article class="card viewer">
  <div class="bar"><span class="eyebrow">01 / LIVE MATERIAL PREVIEW</span><span class="status" id="status">WEBGL INITIALIZING</span></div>
@@ -48,13 +48,12 @@
    <div class="control"><label><span id="mainColorLabel">_MainColor / 深水色</span> <span class="color-control"><input id="color" type="color" value="#000000"><span id="colorV">#000000</span></span></label></div>
   </div>
 <div id="waveControls">
- <div class="group-title">WATER WAVE / 水波</div>
+ <div class="group-title">WATER SHADING / 水面着色</div>
  <div class="control-grid">
-  <div class="control"><label>_WaveRate / 扩散速度 <output id="waveRateV">0.55</output></label><input id="waveRate" type="range" min="0" max="2" step=".01" value=".55"></div>
-  <div class="control"><label>_WaveCount / 波纹密度 <output id="waveCountV">2.00</output></label><input id="waveCount" type="range" min="1" max="5" step=".1" value="2"></div>
-  <div class="control"><label>_WaveWidth / 半宽 <output id="waveWidthV">0.27</output></label><input id="waveWidth" type="range" min=".08" max=".45" step=".005" value=".27"></div>
-  <div class="control"><label>_EdgeNoise / 边缘扰动 <output id="edgeNoiseV">0.10</output></label><input id="edgeNoise" type="range" min="0" max=".3" step=".005" value=".10"></div>
-  <div class="control"><label>_CrestColor / 波峰色 <span class="color-control"><input id="crestColor" type="color" value="#a9f4ff"><span id="crestColorV">#A9F4FF</span></span></label></div>
+  <div class="control"><label>_EdgeWidth / 水沫宽度 <output id="edgeWidthV">0.035</output></label><input id="edgeWidth" type="range" min=".005" max=".15" step=".005" value=".035"></div>
+  <div class="control"><label>_FoamStrength / 水沫强度 <output id="foamStrengthV">0.65</output></label><input id="foamStrength" type="range" min="0" max="1" step=".01" value=".65"></div>
+  <div class="control"><label>_SurfaceDetail / 水面细节 <output id="surfaceDetailV">0.35</output></label><input id="surfaceDetail" type="range" min="0" max="1" step=".01" value=".35"></div>
+  <div class="control"><label>_CrestColor / 水沫色 <span class="color-control"><input id="crestColor" type="color" value="#c4edf0"><span id="crestColorV">#C4EDF0</span></span></label></div>
  </div>
  </div>
   <div class="group-title">MAIN TEX / 渐变纹理</div>
@@ -206,53 +205,42 @@ Shader "CS02/Clip" //Shader的真正名字  可以是路径式的格式
 
 <script id="source-wave" type="text/plain">
 // Properties 新增
-_WaveRate ("Wave Rate", Range(0,2)) = 0.55
-_WaveCount ("Wave Count", Range(1,5)) = 2
-_WaveWidth ("Wave Width", Range(0.08,0.45)) = 0.27
-_EdgeNoise ("Edge Noise", Range(0,0.3)) = 0.10
-_CrestColor ("Crest Color", Color) = (0.66,0.96,1,1)
+_EdgeWidth ("Foam Width", Range(0.005,0.15)) = 0.035
+_FoamStrength ("Foam Strength", Range(0,1)) = 0.65
+_SurfaceDetail ("Surface Detail", Range(0,1)) = 0.35
+_CrestColor ("Foam Color", Color) = (0.77,0.93,0.94,1)
 
-// CGPROGRAM 新增 uniform
-float _WaveRate, _WaveCount, _WaveWidth, _EdgeNoise;
+// CGPROGRAM 新增
+float _EdgeWidth, _FoamStrength, _SurfaceDetail;
 float4 _CrestColor;
 
-// v2f 新增：未经 Tiling / Offset 的原始 UV
-float2 rawUV : TEXCOORD2;
-
-// vert 新增：传递原始 UV
-o.rawUV = v.texcoord0;
-
-// 替换 frag，其余顶点变换沿用原工程
+// frag：沿用原工程的纹理、UV、裁剪和速度
 half4 frag(v2f i) : SV_Target
 {
-    // 1. 原工程的两张纹理
-    half g = tex2D(_MainTex,
-        i.uv.xy + _Time.y * 0.1 * _Speed.xy).r;
-    half n = 1.0 - tex2D(_NoiseMap,
-        i.uv.zw + _Time.y * 0.1 * _Speed.zw).r;
+    float2 uvG = i.uv.xy + _Time.y * 0.1 * _Speed.xy;
+    float2 uvN = i.uv.zw + _Time.y * 0.1 * _Speed.zw;
+    half gradient = tex2D(_MainTex, uvG).r * (1.0 - i.uv.y);
+    half noise = 1.0 - tex2D(_NoiseMap, uvN).r;
+    half d = gradient - noise - _Cutout;
+    clip(d);
 
-    // 2. V 从圆心到边缘；时间推动波前向外
-    float phase = frac(i.rawUV.y * _WaveCount
-                       - _Time.y * _WaveRate);
+    // 裁剪边界附近浅蓝，内部深蓝
+    half depth = smoothstep(0.0, 0.18, d);
+    half3 shallow = lerp(_MainColor.rgb, _CrestColor.rgb, 0.32);
+    half3 water = lerp(shallow, _MainColor.rgb, depth);
 
-    // 3. 保留波前附近的环带
-    float mask = _WaveWidth - abs(phase - 0.5);
-    mask += 0.10 * (g - 0.5) - _EdgeNoise * n;
+    // 两层流动噪声
+    half a = tex2D(_NoiseMap, uvN * 3.0 + float2(0.07,-0.04)*_Time.y).r;
+    half b = tex2D(_NoiseMap, uvN * 6.0 + float2(-0.04,0.09)*_Time.y).r;
+    half detail = (a - 0.5)*0.7 + (b - 0.5)*0.3;
+    water *= 1.0 + detail * _SurfaceDetail;
 
-    // 4. Cutout 仍然是唯一的裁剪阈值
-    clip(mask - 0.35 * _Cutout);
-
-    // 5. 环带内部由深蓝渐变到浅蓝
-    float t = saturate(0.5 + 0.5 *
-        (phase - 0.5) / max(_WaveWidth, 0.001));
-    half3 water = lerp(_MainColor.rgb, _CrestColor.rgb,
-                       smoothstep(0.05, 0.9, t));
-
-    // 6. 波峰亮纹，受渐变和噪声纹理共同控制
-    half foam = smoothstep(0.68, 0.98, t)
-                * (0.3 + 0.7 * g) * (1.0 - 0.45 * n);
+    // 沿裁剪边界生成不规则水沫
+    half width = _EdgeWidth * lerp(0.55, 1.45, a);
+    half foam = 1.0 - smoothstep(0.0, width, d);
+    foam *= _FoamStrength * lerp(0.45, 1.0, b);
     water = lerp(water, _CrestColor.rgb, foam);
-    return half4(water, _MainColor.a);
+    return half4(saturate(water), _MainColor.a);
 }
 </script>
 <script type="module">
@@ -294,12 +282,12 @@ function renderCode(){code.innerHTML='';lines.forEach((line,i)=>{const n=i+1,row
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(source);toast('源码已复制');}catch(e){toast('剪贴板不可用');}};
 $('toggle').onclick=()=>{const on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
 const defaults={cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,mainTX:1,mainTY:1,mainOX:0,mainOY:0,noiseTX:1,noiseTY:2,noiseOX:0,noiseOY:0,color:'#000000'};
-const waterDefaults={...defaults,cutout:.04,sy:-2.5,color:'#0b46b5',waveRate:.55,waveCount:2,waveWidth:.27,edgeNoise:.10,crestColor:'#a9f4ff'};
+const waterDefaults={...defaults,color:'#176b91',edgeWidth:.035,foamStrength:.65,surfaceDetail:.35,crestColor:'#c4edf0'};
 const params={...waterDefaults};
 let preset='water';
-const uniforms={uMainTex:{value:null},uNoiseMap:{value:null},uCutout:{value:0},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uMainST:{value:new THREE.Vector4(1,1,0,0)},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uMainColor:{value:new THREE.Vector4(0,0,0,1)},uTime:{value:0},uDebugMode:{value:0},uClipEnabled:{value:0},uWater:{value:1},uWaveRate:{value:.55},uWaveCount:{value:2},uWaveWidth:{value:.27},uEdgeNoise:{value:.10},uCrestColor:{value:new THREE.Vector3(.66,.96,1)}};
-const vertexShader="uniform vec4 uMainST;\nuniform vec4 uNoiseST;\nvarying vec4 vUV;\nvarying vec2 vRawUV;\nvoid main(){\n vUV.xy=uv*uMainST.xy+uMainST.zw;\n vUV.zw=uv*uNoiseST.xy+uNoiseST.zw;\n vRawUV=uv;\n gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0);\n}";
-const fragmentShader="uniform sampler2D uMainTex;\nuniform sampler2D uNoiseMap;\nuniform float uCutout;\nuniform vec4 uSpeed;\nuniform vec4 uMainColor;\nuniform float uTime;\nuniform int uDebugMode;\nuniform int uClipEnabled;\nuniform int uWater;\nuniform float uWaveRate;\nuniform float uWaveCount;\nuniform float uWaveWidth;\nuniform float uEdgeNoise;\nuniform vec3 uCrestColor;\nvarying vec4 vUV;\nvarying vec2 vRawUV;\nvoid main(){\n float g=texture2D(uMainTex,vUV.xy+uTime*0.1*uSpeed.xy).r;\n float gradient=g*(1.0-vUV.y);\n float noise=1.0-texture2D(uNoiseMap,vUV.zw+uTime*0.1*uSpeed.zw).r;\n float clipValue=gradient-noise-uCutout;\n float phase=fract(vRawUV.y*uWaveCount-uTime*uWaveRate);\n if(uWater==1){\n  float mask=uWaveWidth-abs(phase-0.5);\n  mask+=0.10*(g-0.5)-uEdgeNoise*noise;\n  clipValue=mask-0.35*uCutout;\n }\n if(uDebugMode==1){gl_FragColor=vec4(fract(uWater==1?vRawUV:vUV.xy),0.0,1.0);return;}\n if(uDebugMode==2){gl_FragColor=vec4(vec3(uWater==1?g:gradient),1.0);return;}\n if(uDebugMode==3){gl_FragColor=vec4(vec3(noise),1.0);return;}\n if(uDebugMode==4){gl_FragColor=clipValue>=0.0?vec4(0.24,0.82,0.48,1.0):vec4(0.95,0.28,0.24,1.0);return;}\n if(uClipEnabled==0){gl_FragColor=vec4(0.88,0.88,0.88,1.0);return;}\n if(clipValue<0.0)discard;\n if(uWater==1){\n  float t=clamp(0.5+0.5*(phase-0.5)/max(uWaveWidth,0.001),0.0,1.0);\n  vec3 water=mix(uMainColor.rgb,uCrestColor,smoothstep(0.05,0.9,t));\n  float foam=smoothstep(0.68,0.98,t)*(0.3+0.7*g)*(1.0-0.45*noise);\n  water=mix(water,uCrestColor,foam);\n  gl_FragColor=vec4(water,uMainColor.a);\n }else gl_FragColor=uMainColor;\n}";
+const uniforms={uMainTex:{value:null},uNoiseMap:{value:null},uCutout:{value:0},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uMainST:{value:new THREE.Vector4(1,1,0,0)},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uMainColor:{value:new THREE.Vector4(0,0,0,1)},uTime:{value:0},uDebugMode:{value:0},uClipEnabled:{value:0},uWater:{value:1},uEdgeWidth:{value:.035},uFoamStrength:{value:.65},uSurfaceDetail:{value:.35},uCrestColor:{value:new THREE.Vector3(.77,.93,.94)}};
+const vertexShader="uniform vec4 uMainST;\nuniform vec4 uNoiseST;\nvarying vec4 vUV;\nvoid main(){\n vUV.xy=uv*uMainST.xy+uMainST.zw;\n vUV.zw=uv*uNoiseST.xy+uNoiseST.zw;\n gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0);\n}";
+const fragmentShader="uniform sampler2D uMainTex;\nuniform sampler2D uNoiseMap;\nuniform float uCutout;\nuniform vec4 uSpeed;\nuniform vec4 uMainColor;\nuniform float uTime;\nuniform int uDebugMode;\nuniform int uClipEnabled;\nuniform int uWater;\nuniform float uEdgeWidth;\nuniform float uFoamStrength;\nuniform float uSurfaceDetail;\nuniform vec3 uCrestColor;\nvarying vec4 vUV;\nvoid main(){\n vec2 uvG=vUV.xy+uTime*0.1*uSpeed.xy;\n vec2 uvN=vUV.zw+uTime*0.1*uSpeed.zw;\n float gradient=texture2D(uMainTex,uvG).r*(1.0-vUV.y);\n float noise=1.0-texture2D(uNoiseMap,uvN).r;\n float d=gradient-noise-uCutout;\n if(uDebugMode==1){gl_FragColor=vec4(fract(vUV.xy),0.0,1.0);return;}\n if(uDebugMode==2){gl_FragColor=vec4(vec3(gradient),1.0);return;}\n if(uDebugMode==3){gl_FragColor=vec4(vec3(noise),1.0);return;}\n if(uDebugMode==4){gl_FragColor=d>=0.0?vec4(0.24,0.82,0.48,1.0):vec4(0.95,0.28,0.24,1.0);return;}\n if(uClipEnabled==0){gl_FragColor=vec4(0.88,0.88,0.88,1.0);return;}\n if(d<0.0)discard;\n if(uWater==0){gl_FragColor=uMainColor;return;}\n float depth=smoothstep(0.0,0.18,d);\n vec3 shallow=mix(uMainColor.rgb,uCrestColor,0.32);\n vec3 water=mix(shallow,uMainColor.rgb,depth);\n float a=texture2D(uNoiseMap,uvN*3.0+vec2(0.07,-0.04)*uTime).r;\n float b=texture2D(uNoiseMap,uvN*6.0+vec2(-0.04,0.09)*uTime).r;\n float detail=(a-0.5)*0.7+(b-0.5)*0.3;\n water*=1.0+detail*uSurfaceDetail;\n float width=uEdgeWidth*mix(0.55,1.45,a);\n float foam=1.0-smoothstep(0.0,width,d);\n foam*=uFoamStrength*mix(0.45,1.0,b);\n water=mix(water,uCrestColor,foam);\n gl_FragColor=vec4(clamp(water,0.0,1.0),uMainColor.a);\n}";
 let renderer,scene,camera,controls,mesh,clock,elapsed=0,paused=false,autoDemo=false,demoElapsed=0,modelName='',material;
 const fbx=new FBXLoader();
 function rgb(hex){const c=parseInt(hex.slice(1),16);return [(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];}
@@ -307,7 +295,7 @@ function sync(){
  uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);
  uniforms.uMainST.value.set(params.mainTX,params.mainTY,params.mainOX,params.mainOY);uniforms.uNoiseST.value.set(params.noiseTX,params.noiseTY,params.noiseOX,params.noiseOY);
  uniforms.uMainColor.value.set(...rgb(params.color),1);uniforms.uCrestColor.value.set(...rgb(params.crestColor));
- uniforms.uWaveRate.value=params.waveRate;uniforms.uWaveCount.value=params.waveCount;uniforms.uWaveWidth.value=params.waveWidth;uniforms.uEdgeNoise.value=params.edgeNoise;
+ uniforms.uEdgeWidth.value=params.edgeWidth;uniforms.uFoamStrength.value=params.foamStrength;uniforms.uSurfaceDetail.value=params.surfaceDetail;
  uniforms.uWater.value=preset==='water'?1:0;
 }
 function stage(n){uniforms.uDebugMode.value=n;document.querySelectorAll('.stages button').forEach(x=>x.classList.toggle('active',Number(x.dataset.mode)===n));}
@@ -356,13 +344,13 @@ function resetView(){if(!camera)return;camera.position.set(2.8,3.3,3.5);camera.z
 const paramIds=Object.keys(waterDefaults).filter(k=>k!=='color'&&k!=='crestColor');
 function loadPreset(which){
  preset=which;Object.assign(params,waterDefaults,which==='original'?defaults:waterDefaults);
- for(const id of paramIds){$(id).value=params[id];$(id+'V').textContent=params[id].toFixed(2);}
+ for(const id of paramIds){$(id).value=params[id];$(id+'V').textContent=params[id].toFixed(id==='edgeWidth'?3:2);}
  for(const id of ['color','crestColor']){$(id).value=params[id];$(id+'V').textContent=params[id].toUpperCase();}
  $('waveControls').hidden=which!=='water';$('mainColorLabel').textContent=which==='water'?'_MainColor / 深水色':'_MainColor / 保留颜色';
- if(scene)scene.background.set(which==='water'?'#142633':'#66706b');
+ if(scene)scene.background.set(which==='water'?'#344650':'#66706b');
  elapsed=0;uniforms.uTime.value=0;paused=false;$('pause').textContent='Ⅱ';sync();setMode(true);
 }
-for(const id of paramIds){$(id).oninput=()=>{autoDemo=false;params[id]=Number($(id).value);$(id+'V').textContent=params[id].toFixed(2);sync();if(id==='cutout'&&uniforms.uDebugMode.value===0)setMode(true);};}
+for(const id of paramIds){$(id).oninput=()=>{autoDemo=false;params[id]=Number($(id).value);$(id+'V').textContent=params[id].toFixed(id==='edgeWidth'?3:2);sync();if(id==='cutout'&&uniforms.uDebugMode.value===0)setMode(true);};}
 for(const id of ['color','crestColor']){$(id).oninput=e=>{params[id]=e.target.value;$(id+'V').textContent=params[id].toUpperCase();sync();};}
 $('showBase').onclick=()=>setMode(false);$('enableEffect').onclick=()=>loadPreset('original');$('waterPreset').onclick=()=>loadPreset('water');
 $('autoDemo').onclick=()=>{setMode(true);paused=false;$('pause').textContent='Ⅱ';elapsed=0;demoElapsed=0;setCutout(0);autoDemo=true;};
@@ -371,23 +359,23 @@ $('modelFile').onchange=async e=>{const file=e.target.files?.[0];if(!file||!mate
 const waveSource=$('source-wave').textContent.trim(),waveLines=waveSource.split(/\r?\n/);
 const waveOf=s=>waveLines.findIndex(l=>l.includes(s))+1;
 const waveNotes=[
- ['_WaveRate ("','扩散速度','相位随时间减小，等相位波前沿 V 增大的方向传播。'],
- ['_WaveCount ("','波纹密度','控制从圆心到边缘出现多少个周期。'],
- ['_WaveWidth ("','环带半宽','越大则保留的波纹越宽。'],
- ['_EdgeNoise ("','边缘扰动','用原工程 NoiseClassic01 的灰度改变环带边缘。'],
- ['_CrestColor ("','波峰颜色','设置浅蓝色波峰，与 MainColor 的深水色混合。'],
- ['float2 rawUV :','原始 UV','波前使用未经过 Tiling / Offset 的 V，纹理变换只影响表面细节。'],
- ['o.rawUV =','传递原始 UV','顶点阶段向片元阶段传递原始 UV；原模型和几何变换不变。'],
- ['half g =','渐变纹理','保留原工程纹理采样及滚动速度，作为环带细节。'],
- ['half n =','噪声纹理','采样 NoiseClassic01 并反转灰度。'],
- ['float phase =','向外传播的相位','frac 将相位循环限制在 0 到 1；固定相位的位置随时间向外移动。'],
- ['float mask =','环带遮罩','仅保留相位 0.5 附近的一段，形成一圈圈水波。'],
- ['mask +=','扰动边缘','将原工程渐变与噪声叠加到遮罩，打破规则圆环。'],
- ['clip(mask','片元裁剪','遮罩减去 Cutout 后小于 0 的片元被直接丢弃。'],
- ['float t =','环内渐变坐标','将环带内部的位置映射为 0 到 1。'],
- ['half3 water =','蓝色渐变','深蓝 MainColor 与浅蓝 CrestColor 按 t 平滑混合。'],
- ['half foam =','波峰亮纹','在波前外侧加入随纹理变化的浅色细节。'],
- ['return half4','颜色输出','通过 clip 的片元输出渐变水色。']
+ ['_EdgeWidth ("','水沫宽度','控制裁剪边界内侧浅色区域的宽度。'],
+ ['_FoamStrength ("','水沫强度','控制浅色水沫混合比例。'],
+ ['_SurfaceDetail ("','水面细节','调节两层流动噪声带来的明暗变化。'],
+ ['_CrestColor ("','水沫颜色','水沫和浅水区域的颜色。'],
+ ['float2 uvG =','主纹理坐标','沿用原始 UV、Tiling、Offset 和 Speed.xy。'],
+ ['float2 uvN =','噪声纹理坐标','沿用原始 NoiseMap 坐标和 Speed.zw。'],
+ ['half gradient =','原始渐变','主纹理采样值乘 1 - uv.y。'],
+ ['half noise =','原始噪声','噪声纹理取反。'],
+ ['half d =','裁剪余量','d 表示距裁剪阈值的数值余量。'],
+ ['clip(d)','片元裁剪','d 小于零时丢弃片元。'],
+ ['half depth =','浅水到深水','将裁剪余量平滑映射为颜色渐变系数。'],
+ ['half3 water =','水色渐变','边缘颜色更浅，内部更深。'],
+ ['half a =','第一层流动细节','原噪声纹理以不同尺度和速度采样。'],
+ ['half b =','第二层流动细节','更细的噪声叠加产生不规则纹理。'],
+ ['half width =','不规则水沫','以流动噪声改变水沫宽度。'],
+ ['half foam =','边缘水沫','在裁剪边界内侧形成薄亮纹。'],
+ ['return half4','最终颜色','输出水色与水沫混合结果。']
 ];
 const waveAnnotations=new Map(waveNotes.map(([s,t,d])=>[waveOf(s),[t,d]]));
 function selectWaveLine(n,scroll=false){
@@ -395,10 +383,10 @@ function selectWaveLine(n,scroll=false){
  const a=waveAnnotations.get(n);$('waveLineRef').textContent='LINE '+String(n).padStart(3,'0');$('waveNoteTitle').textContent=a?.[0]||'';$('waveExplainText').textContent=a?.[1]||'';
  if(scroll){const row=pane.querySelector('[data-line="'+n+'"]');if(row)pane.scrollTop+=row.getBoundingClientRect().top-pane.getBoundingClientRect().top-70;}
 }
-function renderWaveCode(){const pane=$('waveCode');waveLines.forEach((line,i)=>{const row=document.createElement('div'),n=i+1;row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectWaveLine(n);pane.appendChild(row);});selectWaveLine(waveOf('clip(mask'));}
+function renderWaveCode(){const pane=$('waveCode');waveLines.forEach((line,i)=>{const row=document.createElement('div'),n=i+1;row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectWaveLine(n);pane.appendChild(row);});selectWaveLine(waveOf('clip(d)'));}
 $('copyWave').onclick=async()=>{try{await navigator.clipboard.writeText(waveSource);toast('水波代码已复制');}catch(e){toast('剪贴板不可用');}};
 const stageLines=['return _MainColor','o.uv.xy =','half gradient =','half noise =','clip(gradient'];
-const waveStageLines=['half3 water =','o.rawUV =','half g =','half n =','clip(mask'];
+const waveStageLines=['half3 water =','float2 uvG =','half gradient =','half noise =','clip(d)'];
 document.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.mode);if(n===0)setMode(true);stage(n);if(preset==='water')selectWaveLine(waveOf(waveStageLines[n]),true);else selectLine(lineOf(stageLines[n]),true);});
 renderCode();renderWaveCode();
 try{await init();}catch(e){$('status').textContent='LOAD ERROR';$('viewLabel').textContent=e.message;console.error(e);}
