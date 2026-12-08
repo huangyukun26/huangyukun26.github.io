@@ -259,11 +259,8 @@ async function init(){
  [main,noise].forEach(t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.NoColorSpace;t.flipY=true;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;});
  uniforms.uMainTex.value=main;uniforms.uNoiseMap.value=noise;
  material=new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,side:THREE.FrontSide,toneMapped:false});
- // High-resolution scene asset is preferred. The uploaded low-resolution original is explicitly named if used.
- let name='tube_h.FBX',obj;
- const high=await fetch('./assets/'+name);
- if(high.ok){obj=fbx.parse(await high.arrayBuffer(),'./assets/');}
- else {name='tube.FBX';obj=await fbx.loadAsync('./assets/'+name);}
+ const name='tube_h.FBX';
+ const obj=await fbx.loadAsync('./assets/'+name);
  setModel(obj,name);sync();setMode(false);resize();
  clock=new THREE.Clock();
  new ResizeObserver(resize).observe(view);
