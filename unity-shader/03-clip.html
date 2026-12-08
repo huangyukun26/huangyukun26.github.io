@@ -21,25 +21,42 @@
 .below{display:grid;grid-template-columns:1fr;gap:13px;margin-top:13px}.info{border:1px solid var(--line);background:#ffffff80;border-radius:12px;padding:16px 18px;min-width:0}.info h2{font-size:13px;margin:4px 0 7px}.info p{font-size:11px;color:#656d64;line-height:1.8;margin:0}.formula{background:#e8ebe3;padding:10px 12px;border-radius:7px;margin-top:10px;font:10px/1.8 var(--mono);overflow:auto}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:#7b8379;font:9px var(--mono)}.footer a{color:inherit;text-decoration:none}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#202a22;color:#eff5e9;border:1px solid #53614e;padding:8px 13px;border-radius:30px;font-size:10px;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}.hero-meta{display:none}#code{height:470px}.below{grid-template-columns:1fr}}@media(max-width:600px){.top{height:52px}.page{padding:23px 14px 40px}.hero h1{font-size:43px}.control-grid{grid-template-columns:1fr}.stages{grid-template-columns:repeat(3,1fr)}#view{height:320px}.line{font-size:9px;grid-template-columns:32px minmax(0,1fr);gap:8px}.footer{flex-direction:column}.view-foot{font-size:8px}.texture-card{grid-template-columns:54px 1fr}.texture-card img{width:54px;height:42px}}
 .filepick{cursor:pointer;border:1px solid #566154;background:#202923;color:#c5cec0;border-radius:7px;padding:7px 10px;font-size:10px}.filepick:hover{border-color:var(--acid)}.texture-card img{object-fit:contain;background:#111714;cursor:zoom-in}.texture-card a{display:block}.view-foot>span:last-child{text-align:right}.line{tab-size:4}.stages{grid-template-columns:repeat(5,1fr)}
+ 
+.code{align-self:stretch;min-height:0}.code .filebar{flex:0 0 52px}.code .explain{min-height:83px;flex:0 0 auto}.wave-filebar{border-top:1px solid #d8dee4}
+#code,#waveCode{height:0;min-height:265px;flex:1 1 0;overflow:auto;padding:13px 0;background:#fff;scrollbar-width:thin;scrollbar-color:#afb8c1 #f6f8fa}
+#code .line,#waveCode .line{grid-template-columns:42px max-content;min-width:max-content;font-size:11.5px}
+#code .line>span:nth-child(2),#waveCode .line>span:nth-child(2){padding-right:14px}
+#waveControls[hidden]{display:none!important}.demo-actions button.primary:not(.active){background:#202923;color:#c5cec0;border-color:#566154}.demo-actions button.active:not(.primary){border-color:var(--acid);color:var(--acid)}
+@media(max-width:1000px){#code,#waveCode{height:360px;flex:none;min-height:0}}
 </style></head>
 <body>
 <header class="top"><div class="brand"><b>Y.</b>FIELDNOTES / REAL-TIME GRAPHICS</div><a href="./index.html">← CS01_02</a></header>
 <main class="page">
-<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>原始圆盘、UV、渐变纹理和噪声纹理。通过 _Cutout 与 _Speed 控制片元裁剪。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>FRAGMENT CLIPPING</div></section>
+<section class="hero"><div><div class="eyebrow">CS01_02 / 03 · CLIP</div><h1>Clip<em>.</em></h1><p>原始 Shader 与蓝色渐变水波。在同一圆盘模型上观察纹理采样、片元裁剪和颜色渐变。</p></div><div class="hero-meta">CS01_02<br>03 / 05<br>FRAGMENT CLIPPING</div></section>
 <section class="grid">
 <article class="card viewer">
  <div class="bar"><span class="eyebrow">01 / LIVE MATERIAL PREVIEW</span><span class="status" id="status">WEBGL INITIALIZING</span></div>
  <div id="view"><div class="view-label" id="viewLabel">BASE MESH / SOLID DISC</div><div class="view-actions"><button id="resetView" title="重置视角">↺</button><button id="pause" title="暂停纹理动画">Ⅱ</button></div></div>
  <div class="view-foot"><span>DRAG TO ORBIT · SCROLL TO ZOOM</span><span><span id="modelName">FBX</span></span></div>
- <div class="demo-actions"><button id="showBase" class="active">原始素材</button><button id="enableEffect">启用溶解</button><button id="autoDemo" class="primary">▶ 自动演示</button><button id="resetAll">重置参数</button><label class="filepick" for="modelFile">加载本地 FBX</label><input type="file" id="modelFile" accept=".fbx" hidden></div>
+ <div class="demo-actions"><button id="waterPreset" class="primary active">蓝色水波</button><button id="enableEffect">原工程预设</button><button id="showBase">原始素材</button><button id="autoDemo">▶ Cutout 演示</button><button id="resetAll">重置当前效果</button><label class="filepick" for="modelFile">加载本地 FBX</label><input type="file" id="modelFile" accept=".fbx" hidden></div>
  <div class="controls">
-  <div class="control-head">MATERIAL PARAMETERS <button id="defaults">恢复默认参数</button></div>
+  <div class="control-head">MATERIAL PARAMETERS <button id="defaults">加载原工程参数</button></div>
   <div class="group-title">DISSOLVE / 溶解</div>
   <div class="control-grid">
    <div class="control"><label>_Cutout / 溶解进度 <output id="cutoutV">0.00</output></label><input id="cutout" type="range" min="0" max="1.1" step=".005" value="0"></div>
    
-   <div class="control"><label>_MainColor / 保留颜色 <span class="color-control"><input id="color" type="color" value="#000000"><span id="colorV">#000000</span></span></label></div>
+   <div class="control"><label><span id="mainColorLabel">_MainColor / 深水色</span> <span class="color-control"><input id="color" type="color" value="#000000"><span id="colorV">#000000</span></span></label></div>
   </div>
+<div id="waveControls">
+ <div class="group-title">WATER WAVE / 水波</div>
+ <div class="control-grid">
+  <div class="control"><label>_WaveRate / 扩散速度 <output id="waveRateV">0.55</output></label><input id="waveRate" type="range" min="0" max="2" step=".01" value=".55"></div>
+  <div class="control"><label>_WaveCount / 波纹密度 <output id="waveCountV">2.00</output></label><input id="waveCount" type="range" min="1" max="5" step=".1" value="2"></div>
+  <div class="control"><label>_WaveWidth / 半宽 <output id="waveWidthV">0.27</output></label><input id="waveWidth" type="range" min=".08" max=".45" step=".005" value=".27"></div>
+  <div class="control"><label>_EdgeNoise / 边缘扰动 <output id="edgeNoiseV">0.10</output></label><input id="edgeNoise" type="range" min="0" max=".3" step=".005" value=".10"></div>
+  <div class="control"><label>_CrestColor / 波峰色 <span class="color-control"><input id="crestColor" type="color" value="#a9f4ff"><span id="crestColorV">#A9F4FF</span></span></label></div>
+ </div>
+ </div>
   <div class="group-title">MAIN TEX / 渐变纹理</div>
   <div class="control-grid">
    <div class="control"><label>_Speed.x / 渐变速度 X <output id="sxV">0.30</output></label><input id="sx" type="range" min="-10" max="10" step=".01" value="0.3"></div>
@@ -69,7 +86,10 @@
  <div class="filebar"><div class="file"><i>ƒ</i><span id="fileName">03_Clip.shader</span></div><div class="actions"><button id="copy">COPY SOURCE</button><button id="toggle">ANNOTATIONS ON</button></div></div>
  
  <div id="code"></div>
- <section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 001</span><b id="noteTitle">Shader 源码</b></div><p id="explainText">点击核心代码查看解释。</p></section>
+ <section class="explain" id="explain"><div class="explain-head"><span id="lineRef">LINE 001</span><b id="noteTitle">Shader 源码</b></div><p id="explainText"></p></section>
+ <div class="filebar wave-filebar"><div class="file"><i>ƒ</i>03_Clip_BlueWave · HLSL 增量</div><div class="actions"><button id="copyWave">COPY CODE</button></div></div>
+ <div id="waveCode" aria-label="蓝色水波新增 Shader 代码"></div>
+ <section class="explain" id="waveExplain"><div class="explain-head"><span id="waveLineRef">LINE 001</span><b id="waveNoteTitle">波纹裁剪</b></div><p id="waveExplainText"></p></section>
 </article>
 </section>
 
@@ -184,6 +204,57 @@ Shader "CS02/Clip" //Shader的真正名字  可以是路径式的格式
 }
 </script>
 
+<script id="source-wave" type="text/plain">
+// Properties 新增
+_WaveRate ("Wave Rate", Range(0,2)) = 0.55
+_WaveCount ("Wave Count", Range(1,5)) = 2
+_WaveWidth ("Wave Width", Range(0.08,0.45)) = 0.27
+_EdgeNoise ("Edge Noise", Range(0,0.3)) = 0.10
+_CrestColor ("Crest Color", Color) = (0.66,0.96,1,1)
+
+// CGPROGRAM 新增 uniform
+float _WaveRate, _WaveCount, _WaveWidth, _EdgeNoise;
+float4 _CrestColor;
+
+// v2f 新增：未经 Tiling / Offset 的原始 UV
+float2 rawUV : TEXCOORD2;
+
+// vert 新增：传递原始 UV
+o.rawUV = v.texcoord0;
+
+// 替换 frag，其余顶点变换沿用原工程
+half4 frag(v2f i) : SV_Target
+{
+    // 1. 原工程的两张纹理
+    half g = tex2D(_MainTex,
+        i.uv.xy + _Time.y * 0.1 * _Speed.xy).r;
+    half n = 1.0 - tex2D(_NoiseMap,
+        i.uv.zw + _Time.y * 0.1 * _Speed.zw).r;
+
+    // 2. V 从圆心到边缘；时间推动波前向外
+    float phase = frac(i.rawUV.y * _WaveCount
+                       - _Time.y * _WaveRate);
+
+    // 3. 保留波前附近的环带
+    float mask = _WaveWidth - abs(phase - 0.5);
+    mask += 0.10 * (g - 0.5) - _EdgeNoise * n;
+
+    // 4. Cutout 仍然是唯一的裁剪阈值
+    clip(mask - 0.35 * _Cutout);
+
+    // 5. 环带内部由深蓝渐变到浅蓝
+    float t = saturate(0.5 + 0.5 *
+        (phase - 0.5) / max(_WaveWidth, 0.001));
+    half3 water = lerp(_MainColor.rgb, _CrestColor.rgb,
+                       smoothstep(0.05, 0.9, t));
+
+    // 6. 波峰亮纹，受渐变和噪声纹理共同控制
+    half foam = smoothstep(0.68, 0.98, t)
+                * (0.3 + 0.7 * g) * (1.0 - 0.45 * n);
+    water = lerp(water, _CrestColor.rgb, foam);
+    return half4(water, _MainColor.a);
+}
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -223,15 +294,29 @@ function renderCode(){code.innerHTML='';lines.forEach((line,i)=>{const n=i+1,row
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(source);toast('源码已复制');}catch(e){toast('剪贴板不可用');}};
 $('toggle').onclick=()=>{const on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
 const defaults={cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,mainTX:1,mainTY:1,mainOX:0,mainOY:0,noiseTX:1,noiseTY:2,noiseOX:0,noiseOY:0,color:'#000000'};
-const params={...defaults};
-const uniforms={uMainTex:{value:null},uNoiseMap:{value:null},uCutout:{value:0},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uMainST:{value:new THREE.Vector4(1,1,0,0)},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uMainColor:{value:new THREE.Vector4(0,0,0,1)},uTime:{value:0},uDebugMode:{value:0},uClipEnabled:{value:0}};
-const vertexShader="uniform vec4 uMainST;\nuniform vec4 uNoiseST;\nvarying vec4 vUV;\nvoid main(){\n vUV.xy=uv*uMainST.xy+uMainST.zw;\n vUV.zw=uv*uNoiseST.xy+uNoiseST.zw;\n gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0);\n}";
-const fragmentShader="uniform sampler2D uMainTex;\nuniform sampler2D uNoiseMap;\nuniform float uCutout;\nuniform vec4 uSpeed;\nuniform vec4 uMainColor;\nuniform float uTime;\nuniform int uDebugMode;\nuniform int uClipEnabled;\nvarying vec4 vUV;\nvoid main(){\n float gradient=texture2D(uMainTex,vUV.xy+uTime*0.1*uSpeed.xy).r*(1.0-vUV.y);\n float noise=1.0-texture2D(uNoiseMap,vUV.zw+uTime*0.1*uSpeed.zw).r;\n float clipValue=gradient-noise-uCutout;\n if(uDebugMode==1){gl_FragColor=vec4(fract(vUV.xy),0.0,1.0);return;}\n if(uDebugMode==2){gl_FragColor=vec4(vec3(gradient),1.0);return;}\n if(uDebugMode==3){gl_FragColor=vec4(vec3(noise),1.0);return;}\n if(uDebugMode==4){gl_FragColor=clipValue>=0.0?vec4(0.24,0.82,0.48,1.0):vec4(0.95,0.28,0.24,1.0);return;}\n if(uClipEnabled==0){gl_FragColor=vec4(0.88,0.88,0.88,1.0);return;}\n if(clipValue<0.0)discard;\n gl_FragColor=uMainColor;\n}";
+const waterDefaults={...defaults,cutout:.04,sy:-2.5,color:'#0b46b5',waveRate:.55,waveCount:2,waveWidth:.27,edgeNoise:.10,crestColor:'#a9f4ff'};
+const params={...waterDefaults};
+let preset='water';
+const uniforms={uMainTex:{value:null},uNoiseMap:{value:null},uCutout:{value:0},uSpeed:{value:new THREE.Vector4(.3,-6,.1,-1)},uMainST:{value:new THREE.Vector4(1,1,0,0)},uNoiseST:{value:new THREE.Vector4(1,2,0,0)},uMainColor:{value:new THREE.Vector4(0,0,0,1)},uTime:{value:0},uDebugMode:{value:0},uClipEnabled:{value:0},uWater:{value:1},uWaveRate:{value:.55},uWaveCount:{value:2},uWaveWidth:{value:.27},uEdgeNoise:{value:.10},uCrestColor:{value:new THREE.Vector3(.66,.96,1)}};
+const vertexShader="uniform vec4 uMainST;\nuniform vec4 uNoiseST;\nvarying vec4 vUV;\nvarying vec2 vRawUV;\nvoid main(){\n vUV.xy=uv*uMainST.xy+uMainST.zw;\n vUV.zw=uv*uNoiseST.xy+uNoiseST.zw;\n vRawUV=uv;\n gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0);\n}";
+const fragmentShader="uniform sampler2D uMainTex;\nuniform sampler2D uNoiseMap;\nuniform float uCutout;\nuniform vec4 uSpeed;\nuniform vec4 uMainColor;\nuniform float uTime;\nuniform int uDebugMode;\nuniform int uClipEnabled;\nuniform int uWater;\nuniform float uWaveRate;\nuniform float uWaveCount;\nuniform float uWaveWidth;\nuniform float uEdgeNoise;\nuniform vec3 uCrestColor;\nvarying vec4 vUV;\nvarying vec2 vRawUV;\nvoid main(){\n float g=texture2D(uMainTex,vUV.xy+uTime*0.1*uSpeed.xy).r;\n float gradient=g*(1.0-vUV.y);\n float noise=1.0-texture2D(uNoiseMap,vUV.zw+uTime*0.1*uSpeed.zw).r;\n float clipValue=gradient-noise-uCutout;\n float phase=fract(vRawUV.y*uWaveCount-uTime*uWaveRate);\n if(uWater==1){\n  float mask=uWaveWidth-abs(phase-0.5);\n  mask+=0.10*(g-0.5)-uEdgeNoise*noise;\n  clipValue=mask-0.35*uCutout;\n }\n if(uDebugMode==1){gl_FragColor=vec4(fract(uWater==1?vRawUV:vUV.xy),0.0,1.0);return;}\n if(uDebugMode==2){gl_FragColor=vec4(vec3(uWater==1?g:gradient),1.0);return;}\n if(uDebugMode==3){gl_FragColor=vec4(vec3(noise),1.0);return;}\n if(uDebugMode==4){gl_FragColor=clipValue>=0.0?vec4(0.24,0.82,0.48,1.0):vec4(0.95,0.28,0.24,1.0);return;}\n if(uClipEnabled==0){gl_FragColor=vec4(0.88,0.88,0.88,1.0);return;}\n if(clipValue<0.0)discard;\n if(uWater==1){\n  float t=clamp(0.5+0.5*(phase-0.5)/max(uWaveWidth,0.001),0.0,1.0);\n  vec3 water=mix(uMainColor.rgb,uCrestColor,smoothstep(0.05,0.9,t));\n  float foam=smoothstep(0.68,0.98,t)*(0.3+0.7*g)*(1.0-0.45*noise);\n  water=mix(water,uCrestColor,foam);\n  gl_FragColor=vec4(water,uMainColor.a);\n }else gl_FragColor=uMainColor;\n}";
 let renderer,scene,camera,controls,mesh,clock,elapsed=0,paused=false,autoDemo=false,demoElapsed=0,modelName='',material;
 const fbx=new FBXLoader();
-function sync(){uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);uniforms.uMainST.value.set(params.mainTX,params.mainTY,params.mainOX,params.mainOY);uniforms.uNoiseST.value.set(params.noiseTX,params.noiseTY,params.noiseOX,params.noiseOY);const hex=parseInt(params.color.slice(1),16);uniforms.uMainColor.value.set((hex>>16&255)/255,(hex>>8&255)/255,(hex&255)/255,1);}
+function rgb(hex){const c=parseInt(hex.slice(1),16);return [(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];}
+function sync(){
+ uniforms.uCutout.value=params.cutout;uniforms.uSpeed.value.set(params.sx,params.sy,params.sz,params.sw);
+ uniforms.uMainST.value.set(params.mainTX,params.mainTY,params.mainOX,params.mainOY);uniforms.uNoiseST.value.set(params.noiseTX,params.noiseTY,params.noiseOX,params.noiseOY);
+ uniforms.uMainColor.value.set(...rgb(params.color),1);uniforms.uCrestColor.value.set(...rgb(params.crestColor));
+ uniforms.uWaveRate.value=params.waveRate;uniforms.uWaveCount.value=params.waveCount;uniforms.uWaveWidth.value=params.waveWidth;uniforms.uEdgeNoise.value=params.edgeNoise;
+ uniforms.uWater.value=preset==='water'?1:0;
+}
 function stage(n){uniforms.uDebugMode.value=n;document.querySelectorAll('.stages button').forEach(x=>x.classList.toggle('active',Number(x.dataset.mode)===n));}
-function setMode(effect){autoDemo=false;uniforms.uClipEnabled.value=effect?1:0;stage(0);$('showBase').classList.toggle('active',!effect);$('enableEffect').classList.toggle('active',effect);$('viewLabel').textContent=(effect?'CLIP / ':'BASE MESH / ')+modelName;$('status').textContent=effect?'CLIP ENABLED':'BASE MESH';}
+function setMode(effect){
+ autoDemo=false;uniforms.uClipEnabled.value=effect?1:0;stage(0);
+ $('showBase').classList.toggle('active',!effect);$('enableEffect').classList.toggle('active',effect&&preset==='original');$('waterPreset').classList.toggle('active',effect&&preset==='water');
+ $('viewLabel').textContent=(effect?(preset==='water'?'BLUE WAVE / ':'CLIP / '):'BASE MESH / ')+modelName;
+ $('status').textContent=effect?(preset==='water'?'BLUE WAVE':'ORIGINAL CLIP'):'BASE MESH';
+}
 function setCutout(v){params.cutout=Math.max(0,Math.min(1.1,v));$('cutout').value=params.cutout;$('cutoutV').textContent=params.cutout.toFixed(2);uniforms.uCutout.value=params.cutout;}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600);}
 function setModel(object,name){
@@ -261,23 +346,60 @@ async function init(){
  material=new THREE.ShaderMaterial({uniforms,vertexShader,fragmentShader,side:THREE.FrontSide,toneMapped:false});
  const name='tube_h.FBX';
  const obj=await fbx.loadAsync('./assets/'+name);
- setModel(obj,name);sync();setMode(false);resize();
+ setModel(obj,name);loadPreset(preset);resize();
  clock=new THREE.Clock();
  new ResizeObserver(resize).observe(view);
  renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(!paused){elapsed+=dt;if(autoDemo){demoElapsed+=dt;setCutout(demoElapsed/7*1.1);if(demoElapsed>=7)autoDemo=false;}}uniforms.uTime.value=elapsed;controls.update();renderer.render(scene,camera);});
 }
 function resize(){if(!renderer)return;const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;const a=w/h,half=1.65*Math.max(1,1/a);camera.left=-half*a;camera.right=half*a;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 function resetView(){if(!camera)return;camera.position.set(2.8,3.3,3.5);camera.zoom=1;camera.updateProjectionMatrix();controls.target.set(0,.07,0);controls.update();}
-const paramIds=Object.keys(defaults).filter(k=>k!=='color');
-function resetParams(){Object.assign(params,defaults);for(const id of paramIds){$(id).value=params[id];$(id+'V').textContent=params[id].toFixed(2);}$('color').value=params.color;$('colorV').textContent=params.color.toUpperCase();elapsed=0;sync();setMode(false);}
-for(const id of paramIds){$(id).oninput=()=>{autoDemo=false;params[id]=Number($(id).value);$(id+'V').textContent=params[id].toFixed(2);sync();if(id==='cutout')setMode(true);};}
-$('color').oninput=e=>{params.color=e.target.value;$('colorV').textContent=params.color.toUpperCase();sync();};
-$('showBase').onclick=()=>setMode(false);$('enableEffect').onclick=()=>setMode(true);
+const paramIds=Object.keys(waterDefaults).filter(k=>k!=='color'&&k!=='crestColor');
+function loadPreset(which){
+ preset=which;Object.assign(params,waterDefaults,which==='original'?defaults:waterDefaults);
+ for(const id of paramIds){$(id).value=params[id];$(id+'V').textContent=params[id].toFixed(2);}
+ for(const id of ['color','crestColor']){$(id).value=params[id];$(id+'V').textContent=params[id].toUpperCase();}
+ $('waveControls').hidden=which!=='water';$('mainColorLabel').textContent=which==='water'?'_MainColor / 深水色':'_MainColor / 保留颜色';
+ if(scene)scene.background.set(which==='water'?'#142633':'#66706b');
+ elapsed=0;uniforms.uTime.value=0;paused=false;$('pause').textContent='Ⅱ';sync();setMode(true);
+}
+for(const id of paramIds){$(id).oninput=()=>{autoDemo=false;params[id]=Number($(id).value);$(id+'V').textContent=params[id].toFixed(2);sync();if(id==='cutout'&&uniforms.uDebugMode.value===0)setMode(true);};}
+for(const id of ['color','crestColor']){$(id).oninput=e=>{params[id]=e.target.value;$(id+'V').textContent=params[id].toUpperCase();sync();};}
+$('showBase').onclick=()=>setMode(false);$('enableEffect').onclick=()=>loadPreset('original');$('waterPreset').onclick=()=>loadPreset('water');
 $('autoDemo').onclick=()=>{setMode(true);paused=false;$('pause').textContent='Ⅱ';elapsed=0;demoElapsed=0;setCutout(0);autoDemo=true;};
-$('resetAll').onclick=resetParams;$('defaults').onclick=resetParams;$('resetView').onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
+$('resetAll').onclick=()=>loadPreset(preset);$('defaults').onclick=()=>loadPreset('original');$('resetView').onclick=resetView;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';};
 $('modelFile').onchange=async e=>{const file=e.target.files?.[0];if(!file||!material)return;try{setModel(fbx.parse(await file.arrayBuffer(),''),file.name);setMode(false);}catch(err){toast('FBX 加载失败');console.error(err);}e.target.value='';};
+const waveSource=$('source-wave').textContent.trim(),waveLines=waveSource.split(/\r?\n/);
+const waveOf=s=>waveLines.findIndex(l=>l.includes(s))+1;
+const waveNotes=[
+ ['_WaveRate ("','扩散速度','相位随时间减小，等相位波前沿 V 增大的方向传播。'],
+ ['_WaveCount ("','波纹密度','控制从圆心到边缘出现多少个周期。'],
+ ['_WaveWidth ("','环带半宽','越大则保留的波纹越宽。'],
+ ['_EdgeNoise ("','边缘扰动','用原工程 NoiseClassic01 的灰度改变环带边缘。'],
+ ['_CrestColor ("','波峰颜色','设置浅蓝色波峰，与 MainColor 的深水色混合。'],
+ ['float2 rawUV :','原始 UV','波前使用未经过 Tiling / Offset 的 V，纹理变换只影响表面细节。'],
+ ['o.rawUV =','传递原始 UV','顶点阶段向片元阶段传递原始 UV；原模型和几何变换不变。'],
+ ['half g =','渐变纹理','保留原工程纹理采样及滚动速度，作为环带细节。'],
+ ['half n =','噪声纹理','采样 NoiseClassic01 并反转灰度。'],
+ ['float phase =','向外传播的相位','frac 将相位循环限制在 0 到 1；固定相位的位置随时间向外移动。'],
+ ['float mask =','环带遮罩','仅保留相位 0.5 附近的一段，形成一圈圈水波。'],
+ ['mask +=','扰动边缘','将原工程渐变与噪声叠加到遮罩，打破规则圆环。'],
+ ['clip(mask','片元裁剪','遮罩减去 Cutout 后小于 0 的片元被直接丢弃。'],
+ ['float t =','环内渐变坐标','将环带内部的位置映射为 0 到 1。'],
+ ['half3 water =','蓝色渐变','深蓝 MainColor 与浅蓝 CrestColor 按 t 平滑混合。'],
+ ['half foam =','波峰亮纹','在波前外侧加入随纹理变化的浅色细节。'],
+ ['return half4','颜色输出','通过 clip 的片元输出渐变水色。']
+];
+const waveAnnotations=new Map(waveNotes.map(([s,t,d])=>[waveOf(s),[t,d]]));
+function selectWaveLine(n,scroll=false){
+ const pane=$('waveCode');pane.querySelectorAll('.line').forEach(x=>x.classList.toggle('active',Number(x.dataset.line)===n));
+ const a=waveAnnotations.get(n);$('waveLineRef').textContent='LINE '+String(n).padStart(3,'0');$('waveNoteTitle').textContent=a?.[0]||'';$('waveExplainText').textContent=a?.[1]||'';
+ if(scroll){const row=pane.querySelector('[data-line="'+n+'"]');if(row)pane.scrollTop+=row.getBoundingClientRect().top-pane.getBoundingClientRect().top-70;}
+}
+function renderWaveCode(){const pane=$('waveCode');waveLines.forEach((line,i)=>{const row=document.createElement('div'),n=i+1;row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectWaveLine(n);pane.appendChild(row);});selectWaveLine(waveOf('clip(mask'));}
+$('copyWave').onclick=async()=>{try{await navigator.clipboard.writeText(waveSource);toast('水波代码已复制');}catch(e){toast('剪贴板不可用');}};
 const stageLines=['return _MainColor','o.uv.xy =','half gradient =','half noise =','clip(gradient'];
-document.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.mode);if(n===0)setMode(true);stage(n);selectLine(lineOf(stageLines[n]),true);});
-renderCode();
+const waveStageLines=['half3 water =','o.rawUV =','half g =','half n =','clip(mask'];
+document.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.mode);if(n===0)setMode(true);stage(n);if(preset==='water')selectWaveLine(waveOf(waveStageLines[n]),true);else selectLine(lineOf(stageLines[n]),true);});
+renderCode();renderWaveCode();
 try{await init();}catch(e){$('status').textContent='LOAD ERROR';$('viewLabel').textContent=e.message;console.error(e);}
 </script></body></html>
