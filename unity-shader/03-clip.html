@@ -28,6 +28,16 @@
 #code .line>span:nth-child(2),#waveCode .line>span:nth-child(2){padding-right:14px}
 #waveControls[hidden]{display:none!important}.demo-actions button.primary:not(.active){background:#202923;color:#c5cec0;border-color:#566154}.demo-actions button.active:not(.primary){border-color:var(--acid);color:var(--acid)}
 @media(max-width:1000px){#code,#waveCode{height:360px;flex:none;min-height:0}}
+
+/* Teaching annotations are displayed separately from the copyable source. */
+#code .line,#waveCode .line{grid-template-columns:42px minmax(0,1fr);min-width:0;align-items:start;white-space:normal;padding-top:3px;padding-bottom:3px}
+.line-body{min-width:0;display:block}.source-line{display:block;white-space:pre;tab-size:4;min-width:max-content}
+.teaching-comment{display:block;white-space:normal;font:10.5px/1.65 var(--sans);color:#168044;margin:3px 8px 4px 0;max-width:530px;overflow-wrap:anywhere}
+.line.related{background:#eff6ff;border-left-color:#93c5fd}.annotations-off .teaching-comment,.annotations-off #explain,.annotations-off #waveExplain{display:none!important}
+.control[data-linked-param]{border:1px solid transparent;border-radius:7px;padding:7px 8px;margin:-4px -5px;transition:border-color .15s,background .15s;min-width:0}
+.control.linked-control{border-color:#b8da55;background:#d9ff560a}
+.parameter-note{margin-top:9px;display:grid;gap:4px}.param-jump{justify-self:start;border:0;background:transparent;padding:0;color:#d9ff56;font:10px/1.4 var(--mono);text-align:left;cursor:pointer;overflow-wrap:anywhere}.param-jump:hover{text-decoration:underline}
+.param-meaning{font-size:10px;line-height:1.6;color:#a7b5ab}.param-formula{font:10px/1.6 var(--mono);color:#dce7d8;white-space:normal;overflow-wrap:anywhere}
 </style></head>
 <body>
 <header class="top"><div class="brand"><b>Y.</b>FIELDNOTES / REAL-TIME GRAPHICS</div><a href="./index.html">← CS01_02</a></header>
@@ -250,26 +260,7 @@ import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 const $=id=>document.getElementById(id),view=$('view'),code=$('code');
 const source=$('source-original').textContent.trim(), lines=source.split(/\r?\n/);
 const lineOf=(s)=>lines.findIndex(x=>x.includes(s))+1;
-const notes=[
- ['_MainTex ("Texture"','主纹理','Gradient03Repeat.png，提供随 UV 滚动的渐变信号。'],
- ['_MainColor("','主颜色','原材质保存为黑色；通过裁剪的片元直接输出这个颜色。'],
- ['_NoiseMap("','噪声纹理','NoiseClassic01.png，用于扰动裁剪边缘。'],
- ['_Cutout("','Cutout','当 gradient - noise 小于这个阈值时，片元被丢弃。'],
- ['_Speed("','Speed','xy 为主纹理滚动速度，zw 为噪声纹理滚动速度。'],
- ['float4 vertex :','模型空间顶点','POSITION 提供模型顶点的局部坐标。'],
- ['half2 texcoord0 :','原始 UV','FBX 第一套 UV：U 沿圆周，V 从圆心 0 到外缘约 1。'],
- ['float4 uv : TEXCOORD0','插值数据','xy 存主纹理坐标，zw 存噪声纹理坐标。'],
- ['float4 pos_world =','模型到世界','ObjectToWorld 将顶点变换到世界空间。'],
- ['float4 pos_view =','世界到视图','视图矩阵将世界坐标变换到相机空间。'],
- ['float4 pos_clip =','视图到裁剪空间','投影矩阵变换，供后续光栅化。'],
- ['o.uv.xy =','主纹理 UV','原始 UV 乘 Tiling，加 Offset。'],
- ['o.uv.zw =','噪声 UV','同一套原始 UV，使用独立的 Tiling 和 Offset。'],
- ['o.pos_local =','局部位置','原源码传递局部位置，但 frag 并没有用它计算溶解。'],
- ['half gradient =','渐变采样','主纹理按时间与 Speed.xy 移动；R 通道乘 (1 - i.uv.y)，得到径向衰减。'],
- ['half noise =','噪声采样','NoiseMap 按 Speed.zw 移动，读取 R 通道后反转。'],
- ['clip(gradient','片元裁剪','gradient - noise - Cutout 小于 0 就丢弃当前片元。'],
- ['return _MainColor','输出','不参与光照计算，直接输出材质颜色。']
-];
+const notes=[["_MainTex (\"Texture\"","主纹理","Gradient03Repeat.png，灰度决定当前片元的保留信号。"],["_MainColor(\"","输出颜色","RGBA 材质颜色；原工程直接输出，水波版用 RGB 作为深水基色。"],["_NoiseMap(\"","噪声纹理","NoiseClassic01.png，扰动裁剪边界。"],["_Cutout(\"","裁剪阈值","增大阈值会丢弃更多片元；0 不代表一定完整，因为 gradient 和 noise 本身也参与裁剪。"],["_Speed(\"","纹理速度","四维向量：xy 对应主纹理的 U、V；zw 对应噪声纹理的 U、V。"],["float4 vertex :","顶点位置","模型空间齐次坐标，xyz 为位置，w 通常为 1。"],["half2 texcoord0 :","模型第一套 UV","从 FBX 读取原始 UV，U、V 是纹理坐标，不是世界空间 X、Y。"],["float4 pos : SV_POSITION","裁剪空间位置","GPU 用它进行透视除法、光栅化，决定片元出现在屏幕哪里。"],["float4 uv : TEXCOORD0","合并两套 UV","xy 存主纹理坐标，zw 存噪声坐标；光栅化时插值后进入 frag。"],["float3 pos_local :","局部坐标","传递模型局部位置；本节原始 frag 没有使用它。"],["sampler2D _MainTex;","纹理采样器","绑定主纹理，tex2D 用二维坐标读取它。"],["float4 _MainTex_ST;","主纹理变换","ST.xy = (Tiling X, Tiling Y)，ST.zw = (Offset X, Offset Y)。Unity 根据纹理材质设置提供该向量。"],["float _Cutout;","阈值 uniform","每次拖动 Cutout 更新这个值，不需要重新编译 Shader。"],["float4 _Speed;","速度 uniform","四个分量可独立调节两张纹理的采样动画。"],["sampler2D _NoiseMap;","噪声采样器","同一张 NoiseClassic01 也被扩展水波重复采样。"],["float4 _NoiseMap_ST;","噪声纹理变换","ST.xy 为噪声 Tiling，ST.zw 为噪声 Offset，独立于 MainTex。"],["float4 _MainColor;","颜色 uniform","材质 RGBA，原版用于直接输出，扩展版用于水色混合。"],["float4 pos_world =","模型到世界","模型矩阵包含物体位置、旋转、缩放。"],["float4 pos_view =","世界到视图","将世界坐标转换为相机坐标。"],["float4 pos_clip =","视图到裁剪空间","使用投影矩阵计算齐次裁剪空间位置。"],["o.pos = pos_clip;","输出顶点位置","把裁剪空间位置交给 GPU 光栅化。"],["o.uv.xy =","主纹理 UV 变换","逐分量计算 U×TilingX+OffsetX、V×TilingY+OffsetY；写入 xy。Tiling 改变重复密度，Offset 平移采样位置。"],["o.uv.zw =","噪声 UV 变换","从同一原始 UV 独立计算噪声坐标，写入 zw。噪声 Tiling 增大时边缘细节通常更密；Offset 改变噪声图案的位置。"],["//o.uv = TRANSFORM_TEX","Unity UV 宏","宏等价于 UV × 纹理_ST.xy + 纹理_ST.zw；此处是原工程注释，未执行。"],["o.pos_local =","传递局部坐标","直接复制顶点 xyz，本节裁剪实际由 UV 驱动。"],["return o;","顶点输出","位置和两套 UV 进入光栅化，UV 会在三角形内插值。"],["half gradient =","渐变采样与衰减","_Time.y 是秒数；0.1×Speed.xy 是每秒 UV 位移。tex2D 取 R 通道再乘 1−i.uv.y；主纹理 Tiling Y / Offset Y 因此还改变衰减项，不仅改变采样。"],["half noise =","噪声采样与反转","用 Speed.zw 移动噪声 UV；1−R 将亮处变为较小的扣减量、暗处变为较大的扣减量。"],["clip(gradient","片元裁剪","计算 gradient−noise−Cutout。小于 0 直接丢弃片元，不写颜色；增大 Cutout 只会减少保留区域（同一时刻）。"],["return _MainColor","最终颜色","通过裁剪的片元直接输出 MainColor，不做光照计算。"]];
 const annotations=new Map(notes.map(([s,t,d])=>[lineOf(s),[t,d]]));
 function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 const tokenPattern=/\/\/.*$|"(?:\\.|[^"\\])*"|#[A-Za-z_]\w*|\b(?:SV_POSITION|TEXCOORD\d*|POSITION|NORMAL|COLOR|TANGENT|SV_Target)\b|\b(?:float[1-4]?|half[1-4]?|fixed[1-4]?|sampler2D|int|uint|bool|void|struct|float4x4|half4x4)\b|\b(?:Shader|Properties|SubShader|Pass|CGPROGRAM|ENDCG|if|else|return|clip|for|while|true|false)\b|\b(?:tex2D|mul|frac|length|abs|lerp|sin|cos|dot|normalize|saturate|smoothstep|step|UnityObjectToClipPos)\b|\b_[A-Za-z]\w*\b|\b\d+(?:\.\d+)?(?:f|h)?\b/g;
@@ -277,10 +268,14 @@ function tokenClass(t){if(t.startsWith('//'))return'comment';if(t.startsWith('"'
 function highlightLine(line){let out='',last=0;for(const m of line.matchAll(tokenPattern)){out+=escapeHtml(line.slice(last,m.index));const cls=tokenClass(m[0]);out+=cls?'<span class="'+cls+'">'+escapeHtml(m[0])+'</span>':escapeHtml(m[0]);last=m.index+m[0].length;}return out+escapeHtml(line.slice(last));}
 
 let activeLine=lineOf('clip(gradient');
-function selectLine(n,scroll=false){activeLine=n;document.querySelectorAll('#code .line').forEach(x=>x.classList.toggle('active',Number(x.dataset.line)===n));const a=annotations.get(n);$('lineRef').textContent='LINE '+String(n).padStart(3,'0');$('noteTitle').textContent=a?.[0]||'';$('explainText').textContent=a?.[1]||'';if(scroll)code.querySelector('[data-line="'+n+'"]')?.scrollIntoView({block:'nearest'});}
-function renderCode(){code.innerHTML='';lines.forEach((line,i)=>{const n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectLine(n);code.appendChild(row);});selectLine(activeLine);}
+function scrollCode(pane,n){const row=pane.querySelector('[data-line="'+n+'"]');if(row)pane.scrollTop+=row.getBoundingClientRect().top-pane.getBoundingClientRect().top-55;}
+function selectLine(n,scroll=false,related=[]){activeLine=n;markLines(code,n,related);const a=annotations.get(n);$('lineRef').textContent='LINE '+String(n).padStart(3,'0');$('noteTitle').textContent=a?.[0]||'';$('explainText').textContent=a?.[1]||'';if(scroll)scrollCode(code,n);highlightControls('original',n);}
+function renderAnnotated(pane,arr,map,select){pane.innerHTML='';arr.forEach((line,i)=>{const n=i+1,row=document.createElement('div');row.className='line';row.dataset.line=n;const a=map.get(n);row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span class="line-body"><span class="source-line">'+highlightLine(line||' ')+'</span>'+(a?'<span class="teaching-comment">// '+escapeHtml(a[1])+'</span>':'')+'</span>';row.onclick=()=>select(n);pane.appendChild(row);});}
+function renderCode(){renderAnnotated(code,lines,annotations,selectLine);selectLine(activeLine);}
+function markLines(pane,n,related){pane.querySelectorAll('.line').forEach(x=>{const k=Number(x.dataset.line);x.classList.toggle('active',k===n);x.classList.toggle('related',k!==n&&related.includes(k));});}
+
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(source);toast('源码已复制');}catch(e){toast('剪贴板不可用');}};
-$('toggle').onclick=()=>{const on=$('explain').style.display!=='none';$('explain').style.display=on?'none':'block';$('toggle').textContent=on?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
+$('toggle').onclick=()=>{const off=document.body.classList.toggle('annotations-off');$('toggle').textContent=off?'ANNOTATIONS OFF':'ANNOTATIONS ON';};
 const defaults={cutout:0,sx:.3,sy:-6,sz:.1,sw:-1,mainTX:1,mainTY:1,mainOX:0,mainOY:0,noiseTX:1,noiseTY:2,noiseOX:0,noiseOY:0,color:'#000000'};
 const waterDefaults={...defaults,color:'#416d81',edgeWidth:.035,foamStrength:.65,surfaceDetail:.35,crestColor:'#c4edf0'};
 const params={...waterDefaults};
@@ -305,7 +300,7 @@ function setMode(effect){
  $('viewLabel').textContent=(effect?(preset==='water'?'BLUE WAVE / ':'CLIP / '):'BASE MESH / ')+modelName;
  $('status').textContent=effect?(preset==='water'?'BLUE WAVE':'ORIGINAL CLIP'):'BASE MESH';
 }
-function setCutout(v){params.cutout=Math.max(0,Math.min(1.1,v));$('cutout').value=params.cutout;$('cutoutV').textContent=params.cutout.toFixed(2);uniforms.uCutout.value=params.cutout;}
+function setCutout(v){params.cutout=Math.max(0,Math.min(1.1,v));$('cutout').value=params.cutout;$('cutoutV').textContent=params.cutout.toFixed(2);uniforms.uCutout.value=params.cutout;updateParameterNotes();}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1600);}
 function setModel(object,name){
  let original=null;object.traverse(o=>{if(!original&&o.isMesh&&o.geometry?.attributes?.uv)original=o;});
@@ -348,7 +343,7 @@ function loadPreset(which){
  for(const id of ['color','crestColor']){$(id).value=params[id];$(id+'V').textContent=params[id].toUpperCase();}
  $('waveControls').hidden=which!=='water';$('mainColorLabel').textContent=which==='water'?'_MainColor / 深水色':'_MainColor / 保留颜色';
  if(scene)scene.background.set(which==='water'?'#344650':'#66706b');
- elapsed=0;uniforms.uTime.value=0;paused=false;$('pause').textContent='Ⅱ';sync();setMode(true);
+ elapsed=0;uniforms.uTime.value=0;paused=false;$('pause').textContent='Ⅱ';sync();setMode(true);updateParameterNotes();
 }
 for(const id of paramIds){$(id).oninput=()=>{autoDemo=false;params[id]=Number($(id).value);$(id+'V').textContent=params[id].toFixed(id==='edgeWidth'?3:2);sync();if(id==='cutout'&&uniforms.uDebugMode.value===0)setMode(true);};}
 for(const id of ['color','crestColor']){$(id).oninput=e=>{params[id]=e.target.value;$(id+'V').textContent=params[id].toUpperCase();sync();};}
@@ -358,36 +353,54 @@ $('resetAll').onclick=()=>loadPreset(preset);$('defaults').onclick=()=>loadPrese
 $('modelFile').onchange=async e=>{const file=e.target.files?.[0];if(!file||!material)return;try{setModel(fbx.parse(await file.arrayBuffer(),''),file.name);setMode(false);}catch(err){toast('FBX 加载失败');console.error(err);}e.target.value='';};
 const waveSource=$('source-wave').textContent.trim(),waveLines=waveSource.split(/\r?\n/);
 const waveOf=s=>waveLines.findIndex(l=>l.includes(s))+1;
-const waveNotes=[
- ['_EdgeWidth ("','水沫宽度','控制裁剪边界内侧浅色区域的宽度。'],
- ['_FoamStrength ("','水沫强度','控制浅色水沫混合比例。'],
- ['_SurfaceDetail ("','水面细节','调节两层流动噪声带来的明暗变化。'],
- ['_CrestColor ("','水沫颜色','水沫和浅水区域的颜色。'],
- ['float2 uvG =','主纹理坐标','沿用原始 UV、Tiling、Offset 和 Speed.xy。'],
- ['float2 uvN =','噪声纹理坐标','沿用原始 NoiseMap 坐标和 Speed.zw。'],
- ['half gradient =','原始渐变','主纹理采样值乘 1 - uv.y。'],
- ['half noise =','原始噪声','噪声纹理取反。'],
- ['half d =','裁剪余量','d 表示距裁剪阈值的数值余量。'],
- ['clip(d)','片元裁剪','d 小于零时丢弃片元。'],
- ['half depth =','浅水到深水','将裁剪余量平滑映射为颜色渐变系数。'],
- ['half3 water =','水色渐变','边缘颜色更浅，内部更深。'],
- ['half a =','第一层流动细节','原噪声纹理以不同尺度和速度采样。'],
- ['half b =','第二层流动细节','更细的噪声叠加产生不规则纹理。'],
- ['half width =','不规则水沫','以流动噪声改变水沫宽度。'],
- ['half foam =','边缘水沫','在裁剪边界内侧形成薄亮纹。'],
- ['return half4','最终颜色','输出水色与水沫混合结果。']
-];
+const waveNotes=[["_EdgeWidth (\"","水沫宽度","定义裁剪余量 d 的亮边宽度，不是世界空间长度。"],["_FoamStrength (\"","水沫强度","0 不混合额外水沫，1 允许完整的水沫权重。"],["_SurfaceDetail (\"","水面细节","控制两层流动噪声造成的明暗变化。"],["_CrestColor (\"","水沫颜色","同时参与浅水色、水沫色混合。"],["float _EdgeWidth,","水面参数 uniform","来自左侧水面着色控件，更新后即时参与片元计算。"],["float4 _CrestColor;","水沫颜色 uniform","RGBA 颜色，本段代码使用 RGB。"],["float2 uvG =","主纹理动画","在顶点阶段变换后的 UV 上，加时间×0.1×Speed.xy；改变采样位置而非模型顶点。"],["float2 uvN =","噪声纹理动画","Speed.zw 控制噪声 U/V 的滚动；其结果也用于下面两层水面细节。"],["half gradient =","渐变信号","主纹理 R 通道乘 1−i.uv.y；保持原始遮罩公式。"],["half noise =","噪声扣减","1−NoiseMap.r；亮处扣减少，暗处扣减多。"],["half d =","裁剪余量","d = 渐变−噪声−Cutout；d=0 是阈值边界，正值为保留区域。"],["clip(d);","片元裁剪","d<0 的片元被丢弃，之后的颜色计算只影响保留区域。"],["half depth =","颜色渐变系数","smoothstep 将 0～0.18 的 d 平滑映射为 0～1；这是遮罩余量，不是真实水深。"],["half3 shallow =","浅水色","lerp 按 0.32 权重将深水 MainColor 和 CrestColor 混合。"],["half3 water =","水色渐变","d 靠近 0 时更接近浅水色，d 较大时接近深水色。"],["half a =","低频流动细节","噪声 UV 放大 3 倍，再加独立时间偏移；生成第一层明暗。"],["half b =","高频流动细节","噪声 UV 放大 6 倍，使用另一组时间偏移，生成更细的变化。"],["half detail =","组合噪声","两层灰度减 0.5 后加权（70% / 30%），得到可正可负的细节信号。"],["water *=","水面亮度","用 1 + detail × SurfaceDetail 乘当前水色；值为 0 时不加这层细节。"],["half width =","不规则水沫宽度","根据第一层噪声把 EdgeWidth 缩放至 0.55～1.45 倍。"],["half foam =","边缘水沫遮罩","d=0 时权重为 1；d 到达 width 时平滑衰减至 0。"],["foam *=","水沫强度","FoamStrength 控制整体权重，第二层噪声改变局部亮度。"],["water = lerp","水沫混合","用 foam 把水色逐渐混合为 CrestColor。"],["return half4","最终输出","saturate 限制 RGB 在 0～1；alpha 沿用 MainColor。"]];
 const waveAnnotations=new Map(waveNotes.map(([s,t,d])=>[waveOf(s),[t,d]]));
-function selectWaveLine(n,scroll=false){
- const pane=$('waveCode');pane.querySelectorAll('.line').forEach(x=>x.classList.toggle('active',Number(x.dataset.line)===n));
- const a=waveAnnotations.get(n);$('waveLineRef').textContent='LINE '+String(n).padStart(3,'0');$('waveNoteTitle').textContent=a?.[0]||'';$('waveExplainText').textContent=a?.[1]||'';
- if(scroll){const row=pane.querySelector('[data-line="'+n+'"]');if(row)pane.scrollTop+=row.getBoundingClientRect().top-pane.getBoundingClientRect().top-70;}
-}
-function renderWaveCode(){const pane=$('waveCode');waveLines.forEach((line,i)=>{const row=document.createElement('div'),n=i+1;row.className='line';row.dataset.line=n;row.innerHTML='<span class="num">'+String(n).padStart(3,'0')+'</span><span>'+highlightLine(line||' ')+'</span>';row.onclick=()=>selectWaveLine(n);pane.appendChild(row);});selectWaveLine(waveOf('clip(d)'));}
+function selectWaveLine(n,scroll=false,related=[]){const pane=$('waveCode');markLines(pane,n,related);const a=waveAnnotations.get(n);$('waveLineRef').textContent='LINE '+String(n).padStart(3,'0');$('waveNoteTitle').textContent=a?.[0]||'';$('waveExplainText').textContent=a?.[1]||'';if(scroll)scrollCode(pane,n);highlightControls('wave',n);}
+function renderWaveCode(){renderAnnotated($('waveCode'),waveLines,waveAnnotations,selectWaveLine);selectWaveLine(waveOf('clip(d)'));}
+
 $('copyWave').onclick=async()=>{try{await navigator.clipboard.writeText(waveSource);toast('水波代码已复制');}catch(e){toast('剪贴板不可用');}};
 const stageLines=['return _MainColor','o.uv.xy =','half gradient =','half noise =','clip(gradient'];
 const waveStageLines=['half3 water =','float2 uvG =','half gradient =','half noise =','clip(d)'];
 document.querySelectorAll('.stages button').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.mode);if(n===0)setMode(true);stage(n);if(preset==='water')selectWaveLine(waveOf(waveStageLines[n]),true);else selectLine(lineOf(stageLines[n]),true);});
-renderCode();renderWaveCode();
+
+const parameterLinks={"cutout":{"key":"_Cutout","meaning":"裁剪阈值越大，保留片元越少；0 时仍可能存在溶解。","o":["clip(gradient","float _Cutout;"],"w":["half d =","clip(d);"]},"color":{"key":"_MainColor","meaning":"原版直接输出颜色；水波版作为深水基色。","o":["return _MainColor","float4 _MainColor;"],"w":["half3 shallow =","half3 water =","return half4"]},"edgeWidth":{"key":"_EdgeWidth","meaning":"增大使裁剪边缘的水沫亮带更宽，不改变裁剪形状。","o":[],"w":["half width =","half foam ="]},"foamStrength":{"key":"_FoamStrength","meaning":"增加水沫混合比例；0 关闭额外水沫。","o":[],"w":["foam *=","water = lerp"]},"surfaceDetail":{"key":"_SurfaceDetail","meaning":"增加两层流动噪声造成的明暗变化；0 关闭该细节。","o":[],"w":["water *=","half detail ="]},"crestColor":{"key":"_CrestColor","meaning":"决定浅水与水沫的颜色。","o":[],"w":["half3 shallow =","water = lerp"]},"sx":{"key":"_Speed.x","meaning":"主纹理 U 方向滚动速度；正负改变采样方向。若纹理沿 U 不变，效果可能很弱。","o":["half gradient =","float4 _Speed;"],"w":["float2 uvG =","half gradient ="]},"sy":{"key":"_Speed.y","meaning":"主纹理 V 方向滚动速度；改变渐变动画推进方向与快慢。","o":["half gradient =","float4 _Speed;"],"w":["float2 uvG =","half gradient ="]},"sz":{"key":"_Speed.z","meaning":"噪声纹理 U 方向滚动速度，改变边缘细节沿 U 的运动。","o":["half noise =","float4 _Speed;"],"w":["float2 uvN =","half noise =","half a =","half b ="]},"sw":{"key":"_Speed.w","meaning":"噪声纹理 V 方向滚动速度，改变边缘细节沿 V 的运动。","o":["half noise =","float4 _Speed;"],"w":["float2 uvN =","half noise =","half a =","half b ="]},"mainTX":{"key":"_MainTex_ST.x","meaning":"主纹理 U 重复次数；大于 1 使 U 方向采样更密。纹理沿 U 不变时影响较弱。","o":["o.uv.xy =","float4 _MainTex_ST;"],"w":["float2 uvG =","half gradient ="]},"mainTY":{"key":"_MainTex_ST.y","meaning":"主纹理 V 重复次数，同时改变 (1 − i.uv.y) 衰减，可能明显改变裁剪形状。","o":["o.uv.xy =","half gradient =","float4 _MainTex_ST;"],"w":["half gradient =","float2 uvG ="]},"mainOX":{"key":"_MainTex_ST.z","meaning":"主纹理 U 采样起点偏移；1 个 UV 单位为一个纹理周期。","o":["o.uv.xy =","float4 _MainTex_ST;"],"w":["float2 uvG =","half gradient ="]},"mainOY":{"key":"_MainTex_ST.w","meaning":"主纹理 V 采样起点偏移，同时改变 (1 − i.uv.y) 衰减。","o":["o.uv.xy =","half gradient =","float4 _MainTex_ST;"],"w":["half gradient =","float2 uvG ="]},"noiseTX":{"key":"_NoiseMap_ST.x","meaning":"噪声纹理 U 重复次数；值大时 U 方向噪声细节更密。","o":["o.uv.zw =","float4 _NoiseMap_ST;"],"w":["float2 uvN =","half noise =","half a =","half b ="]},"noiseTY":{"key":"_NoiseMap_ST.y","meaning":"噪声纹理 V 重复次数；值大时 V 方向噪声细节更密。","o":["o.uv.zw =","float4 _NoiseMap_ST;"],"w":["float2 uvN =","half noise =","half a =","half b ="]},"noiseOX":{"key":"_NoiseMap_ST.z","meaning":"平移噪声纹理 U 采样起点，改变边缘破碎图案的位置。","o":["o.uv.zw =","float4 _NoiseMap_ST;"],"w":["float2 uvN =","half noise ="]},"noiseOY":{"key":"_NoiseMap_ST.w","meaning":"平移噪声纹理 V 采样起点，改变边缘破碎图案的位置。","o":["o.uv.zw =","float4 _NoiseMap_ST;"],"w":["float2 uvN =","half noise ="]}};
+let linkingParameter=false,focusedParam=null;
+function formatParam(v){return typeof v==='number'?Number(v.toFixed(4)).toString():v.toUpperCase();}
+function liveFormula(id){
+ const v=formatParam(params[id]);
+ const axis={mainTX:['U','mainTX','mainOX'],mainOX:['U','mainTX','mainOX'],mainTY:['V','mainTY','mainOY'],mainOY:['V','mainTY','mainOY'],noiseTX:['U','noiseTX','noiseOX'],noiseOX:['U','noiseTX','noiseOX'],noiseTY:['V','noiseTY','noiseOY'],noiseOY:['V','noiseTY','noiseOY']}[id];
+ if(axis){const [a,t,o]=axis;return (id.startsWith('main')?'Main':'Noise')+'.'+a+' = '+a+' × '+formatParam(params[t])+' + ('+formatParam(params[o])+')';}
+ if(['sx','sy','sz','sw'].includes(id))return 'UV.'+(['sx','sz'].includes(id)?'U':'V')+' 位移 = time × ('+formatParam(.1*params[id])+')';
+ if(id==='cutout')return 'd = gradient − noise − '+v;
+ if(id==='edgeWidth')return 'width = '+v+' × lerp(0.55, 1.45, a)';
+ if(id==='foamStrength')return 'foam *= '+v+' × lerp(0.45, 1.0, b)';
+ if(id==='surfaceDetail')return 'water *= 1 + detail × '+v;
+ return parameterLinks[id].key+' = '+v;
+}
+function updateParameterNotes(){for(const id of Object.keys(parameterLinks)){const e=$('paramFormula-'+id);if(e)e.textContent=liveFormula(id);}}
+function markControls(ids){document.querySelectorAll('.control[data-linked-param]').forEach(el=>el.classList.toggle('linked-control',ids.includes(el.dataset.linkedParam)));}
+function highlightControls(which,n){if(linkingParameter)return;focusedParam=null;const ids=Object.entries(parameterLinks).filter(([id,p])=>(which==='original'?p.o.map(lineOf):p.w.map(waveOf)).includes(n)).map(([id])=>id);markControls(ids);}
+function focusParameter(id,scroll=true){
+ const p=parameterLinks[id];if(!p)return;
+ linkingParameter=true;focusedParam=id;markControls([id]);
+ if(p.o.length){const ns=p.o.map(lineOf);selectLine(ns[0],scroll,ns.slice(1));}else markLines(code,-1,[]);
+ if(p.w.length){const ns=p.w.map(waveOf);selectWaveLine(ns[0],scroll,ns.slice(1));}else markLines($('waveCode'),-1,[]);
+ linkingParameter=false;updateParameterNotes();
+}
+function installParameterNotes(){
+ for(const [id,p] of Object.entries(parameterLinks)){
+  const input=$(id),control=input.closest('.control');control.dataset.linkedParam=id;
+  const el=document.createElement('div');el.className='parameter-note';
+  const button=document.createElement('button');button.type='button';button.className='param-jump';button.textContent=p.key+' ↗';button.title='定位 Shader 对应代码';button.onclick=()=>focusParameter(id);
+  const desc=document.createElement('div');desc.className='param-meaning';desc.textContent=p.meaning;
+  const value=document.createElement('div');value.className='param-formula';value.id='paramFormula-'+id;
+  el.append(button,desc,value);control.appendChild(el);
+  input.addEventListener('focus',()=>focusParameter(id));input.addEventListener('pointerdown',()=>focusParameter(id));
+  input.addEventListener('input',()=>focusParameter(id,focusedParam!==id));
+ }
+ updateParameterNotes();
+}
+
+installParameterNotes();renderCode();renderWaveCode();focusParameter('mainTX',false);
 try{await init();}catch(e){$('status').textContent='LOAD ERROR';$('viewLabel').textContent=e.message;console.error(e);}
 </script></body></html>
