@@ -47,7 +47,7 @@
 <div class="view-foot"><span>DRAG · ORBIT / WHEEL · ZOOM</span><span id="renderStatus">WEBGL / BLEND ADD</span></div>
 <div class="modebar" id="modes"><button data-mode="0">ALPHA<small>SrcAlpha / 1−SrcAlpha</small></button><button data-mode="1">PREMULT<small>One / 1−SrcAlpha</small></button><button data-mode="2" class="active">ADDITIVE<small>SrcAlpha / One</small></button><button data-mode="3">MULTIPLY<small>DstColor / Zero</small></button></div>
 <div class="compare-panel"><div class="demo-actions"><button id="modern" class="primary active">Energy Slash</button><button id="original">原 Shader 参数</button><button id="overlap" class="active">双层叠加</button><button id="occluder">深度实验</button><button id="wireframe">显示 Mesh</button><button id="resetAll">重置</button></div></div>
-<div class="liveblend"><strong id="equation"></strong><div id="equationNumeric"></div><div class="swatches"><div><b id="swSource"></b><small>Source RGB</small></div><span>+</span><div><b id="swDest"></b><small>Destination</small></div><span>=</span><div><b id="swOut"></b><small>Result RGB</small></div></div><div class="section-note">固定示例片元：纹理灰度 0.65、U=0.5；用于比较公式，非屏幕取样。</div></div>
+<div class="liveblend"><strong id="equation"></strong><div id="equationNumeric"></div><div class="swatches"><div><b id="swSource"></b><small>Source RGB</small></div><span id="swOp">+</span><div><b id="swDest"></b><small>Destination</small></div><span>=</span><div><b id="swOut"></b><small>Result RGB</small></div></div><div class="section-note">固定示例片元：纹理灰度 0.65、U=0.5；用于比较公式，非屏幕取样。</div></div>
 <div class="controls"><div class="control-head">MATERIAL PARAMETERS <button id="resetMaterial">恢复默认</button></div><div id="materialControls"></div><div class="group-title">RENDER STATES / 渲染状态</div><div id="renderControls" class="control-grid"></div></div>
 <div class="texture-strip"><div class="texture-card"><a href="./assets/Gradient03Repeat.png" target="_blank"><img src="./assets/Gradient03Repeat.png" alt="原工程灰度渐变纹理"></a><div><b>Gradient03Repeat.png</b><span>原工程纹理 · U 沿斩击长度，V 跨带状网格宽度。</span></div></div></div></section>
 <section class="card code"><div class="filebar"><div class="file"><i>HLSL</i>04_Blending.shader</div><div class="actions"><button id="copy">COPY</button><button id="toggle">ANNOTATIONS ON</button></div></div><div id="code"></div><div class="explain" id="explain"><div class="explain-head"><span id="lineRef"></span><b id="noteTitle"></b></div><p id="explainText"></p></div>
@@ -168,6 +168,8 @@ _MainTex ("Gradient", 2D) = "white" {}
 _MainColor ("Color", Color) = (0.32, 0.73, 1, 0.88)
 _Emiss ("Intensity", Float) = 1.35
 _Speed ("Speed", Vector) = (0.34, 0, 0, 0)
+// _BlendMode: 0 Alpha, 1 Premult, 2 Add, 3 Multiply
+float _BlendMode;
 
 // Pass render states (selected by UI)
 Tags { "Queue" = "Transparent" }
@@ -189,14 +191,17 @@ half alpha = saturate(gradient * tip * _MainColor.a);
 half crest = pow(gradient, 5.0);
 half3 col = lerp(_MainColor.rgb, half3(0.85, 0.96, 1.0), 0.32 * crest);
 col *= _Emiss;
+col = saturate(col); // SDR blend comparison
 
 // Output convention must agree with the selected Blend factors
-// Alpha / Additive: straight RGB
-return half4(col, alpha);
 // Premultiplied: premultiply RGB by alpha
-return half4(col * alpha, alpha);
+if (_BlendMode == 1)
+    return half4(col * alpha, alpha);
 // Multiply: white is neutral (alpha controls strength)
-return half4(lerp(half3(1,1,1), saturate(col), alpha), alpha);</script>
+if (_BlendMode == 3)
+    return half4(lerp(half3(1,1,1), col, alpha), alpha);
+// Alpha / Additive: straight RGB
+return half4(col, alpha);</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const base={mode:2,color:'#53baf2',alpha:.88,emiss:1.35,bg:'#19252f',color2:'#b595fc',tx:1,ty:1,ox:0,oy:0,sx:.34,sy:0,queue:'Transparent',zwrite:'Off',ztest:'LEqual',cull:'Back',order:'Back-to-front'};
@@ -244,6 +249,8 @@ const waveNotes=[
  ['half crest =','核心高亮','灰度的五次方让最高亮区域更集中。'],
  ['half3 col =','颜色渐变','亮带中心向冷白色靠近；32% 是设计值。'],
  ['col *=','RGB 强度','Emiss 放大颜色，不改变 alpha。'],
+ ['col = saturate','SDR 颜色','将 RGB 限制在 0～1，确保普通与正确预乘 Alpha 的比较等价。'],
+ ['float _BlendMode','模式参数','0 普通、1 预乘、2 加法、3 乘法；需与当前 Pass 的 Blend 因子匹配。'],
  ['return half4(col, alpha);','Straight RGB','普通 Alpha / Additive 输出未预乘的 RGB。'],
  ['return half4(col * alpha','Premultiplied RGB','先乘 alpha，配合 Blend One OneMinusSrcAlpha。'],
  ['return half4(lerp','Multiply RGB','alpha=0 输出白色；与目标颜色相乘时不改变背景。']
@@ -278,7 +285,7 @@ function updateWave(){const oldScroll=$('waveCode').scrollTop;waveSource=waveTem
 function makeControl(id){const d=defs[id],wrap=document.createElement('div');wrap.className='control';wrap.dataset.control=id;wrap.dataset.linkedParam=id;const label=document.createElement('label');label.htmlFor='p-'+id;label.textContent=d.label;const out=document.createElement('output');out.id='v-'+id;label.appendChild(out);wrap.appendChild(label);const inp=document.createElement(d.options?'select':'input');inp.id='p-'+id;if(d.options){for(const v of d.options){const o=document.createElement('option');o.value=o.textContent=v;inp.appendChild(o);}}else{inp.type=d.type||'range';if(inp.type==='range'){inp.min=d.min;inp.max=d.max;inp.step=d.step;}}wrap.appendChild(inp);const note=document.createElement('div');note.className='parameter-note';const jump=document.createElement('button');jump.type='button';jump.className='param-jump';jump.textContent=d.sym+' ↗';jump.onclick=()=>focus(id);const desc=document.createElement('div');desc.className='param-meaning';desc.textContent=d.desc;const formula=document.createElement('div');formula.className='param-formula';formula.id='f-'+id;note.append(jump,desc,formula);wrap.appendChild(note);inp.addEventListener('focus',()=>focus(id));inp.addEventListener('input',()=>{params[id]=inp.type==='range'?Number(inp.value):inp.value;if(['queue','zwrite','ztest','cull'].includes(id))updateWave();if(id==='bg'||id==='color'||id==='color2'||id==='alpha'||id==='emiss')updateEquation();refreshControls();focus(id,false);});return wrap;}
 function refreshControls(){for(const id of Object.keys(defs)){const v=params[id],inp=$('p-'+id);inp.value=v;$('v-'+id).textContent=typeof v==='number'?v.toFixed(2):String(v).toUpperCase();const val=typeof v==='number'?Number(v.toFixed(3)):v;let formula=defs[id].sym+' = '+val;if(['tx','ox','ty','oy'].includes(id)){const y=id.endsWith('y');formula=(y?'V':'U')+"' = "+(y?'V':'U')+' × '+params[y?'ty':'tx']+' + ('+params[y?'oy':'ox']+')';}if(id==='sx'||id==='sy')formula='ΔUV / s = '+(v*.1).toFixed(3);$('f-'+id).textContent=formula;}}
 for(const [title,ids] of [['COLOR / 颜色',['color','alpha','emiss','color2','bg']],['UV / 纹理变换',['tx','ty','ox','oy','sx','sy']]]){const heading=document.createElement('div');heading.className='group-title';heading.textContent=title;$('materialControls').appendChild(heading);const grid=document.createElement('div');grid.className='control-grid';ids.forEach(id=>grid.appendChild(makeControl(id)));$('materialControls').appendChild(grid);}['queue','zwrite','ztest','cull','order'].forEach(id=>$('renderControls').appendChild(makeControl(id)));
-function updateEquation(){const g=.65,D=rgb(params.bg),C=rgb(params.color);let a=originalPreset?clamp(g*params.alpha*params.emiss):clamp(g*params.alpha);let S=originalPreset?C.map(v=>clamp(v*g*params.emiss)):C.map((v,i)=>clamp((v*(1-.32*g**5)+[.85,.96,1][i]*.32*g**5)*params.emiss));if(!originalPreset&&params.mode===1)S=S.map(v=>v*a);if(!originalPreset&&params.mode===3)S=S.map(v=>1+(v-1)*a);let O=S.map((s,i)=>params.mode===0?s*a+D[i]*(1-a):params.mode===1?s+D[i]*(1-a):params.mode===2?s*a+D[i]:s*D[i]);$('equation').textContent=equations[params.mode];$('equationNumeric').textContent='As = '+a.toFixed(3)+'   ·   '+blendLines[params.mode];$('swSource').style.background=cssColor(S);$('swDest').style.background=cssColor(D);$('swOut').style.background=cssColor(O);}
+function updateEquation(){const g=.65,D=rgb(params.bg),C=rgb(params.color);let a=originalPreset?clamp(g*params.alpha*params.emiss):clamp(g*params.alpha);let S=originalPreset?C.map(v=>clamp(v*g*params.emiss)):C.map((v,i)=>clamp((v*(1-.32*g**5)+[.85,.96,1][i]*.32*g**5)*params.emiss));if(!originalPreset&&params.mode===1)S=S.map(v=>v*a);if(!originalPreset&&params.mode===3)S=S.map(v=>1+(v-1)*a);let O=S.map((s,i)=>params.mode===0?s*a+D[i]*(1-a):params.mode===1?s+D[i]*(1-a):params.mode===2?s*a+D[i]:s*D[i]);$('swOp').textContent=params.mode===3?'×':'+';$('equation').textContent=equations[params.mode];$('equationNumeric').textContent='As = '+a.toFixed(3)+'   ·   '+blendLines[params.mode];$('swSource').style.background=cssColor(S);$('swDest').style.background=cssColor(D);$('swOut').style.background=cssColor(O);}
 function setMode(m){params.mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',+b.dataset.mode===m));$('status').textContent=names[m];$('viewLabel').textContent='ARC STRIP / '+names[m];updateWave();updateEquation();linking=true;explain('w',codeLines.w.findIndex(l=>l.startsWith('Blend ')),true);const n=codeLines.o.findIndex(l=>l.trim().replace(/^\/\//,'').trim()===blendLines[m]);if(n>=0)explain('o',n,true);linking=false;markControls([]);}
 function toggleBtn(id,on){$(id).classList.toggle('active',on);}
 function preset(raw){originalPreset=raw;Object.assign(params,base,raw?{mode:1,color:'#ffffff',alpha:1,emiss:1,color2:'#ffffff',sx:.34,sy:0,tx:1,ty:1,ox:0,oy:0}:{});overlap=!raw;occluder=false;wire=false;time=0;paused=false;$('pause').textContent='Ⅱ';toggleBtn('modern',!raw);toggleBtn('original',raw);toggleBtn('overlap',overlap);toggleBtn('occluder',false);toggleBtn('wireframe',false);refreshControls();setMode(params.mode);}
@@ -288,5 +295,104 @@ $('toggle').onclick=()=>{$('toggle').textContent=document.body.classList.toggle(
 async function copy(text){try{await navigator.clipboard.writeText(text);$('toast').textContent='已复制';$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1400);}catch(e){$('toast').textContent='无法访问剪贴板';$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1400);}}
 $('copy').onclick=()=>copy(originalSource);$('copyWave').onclick=()=>copy(waveSource);
 renderCode('o',originalSource);updateWave();refreshControls();setMode(2);
+
+// WebGL: real hardware blend factors, depth buffer, culling; no postprocessing.
+const canvas=$('canvas');const gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,preserveDrawingBuffer:true});
+if(!gl){$('error').hidden=false;$('error').textContent='WebGL 不可用';throw Error('WebGL unavailable');}
+const vertex= [
+'attribute vec3 aPos;attribute vec2 aUV;',
+'uniform vec2 uAngles;uniform float uZoom,uAspect;',
+'varying vec2 vUV;',
+'void main(){',
+'  float cy=cos(uAngles.y),sy=sin(uAngles.y),cx=cos(uAngles.x),sx=sin(uAngles.x);',
+'  vec3 p=vec3(cy*aPos.x+sy*aPos.z,aPos.y,-sy*aPos.x+cy*aPos.z);',
+'  p=vec3(p.x,cx*p.y-sx*p.z,sx*p.y+cx*p.z);',
+'  gl_Position=vec4(p.x*uZoom/(2.1*uAspect),p.y*uZoom/2.1,-p.z*0.24,1.0);',
+'  vUV=aUV;',
+'}'].join('\n');
+const frag=[
+'precision mediump float;',
+'uniform sampler2D uTex;uniform vec4 uColor;uniform vec4 uST;',
+'uniform vec2 uSpeed;uniform float uEmiss,uTime;',
+'uniform int uMode,uRaw,uFlat;varying vec2 vUV;',
+'void main(){',
+' if(uFlat==1){gl_FragColor=uColor;return;}',
+' vec2 uv=vUV*uST.xy+uST.zw+uTime*0.1*uSpeed;',
+' float g=texture2D(uTex,uv).r;',
+' if(uRaw==1){gl_FragColor=g*uColor*uEmiss;return;}',
+' float tip=pow(max(0.0,sin(vUV.x*3.14159265)),0.65);',
+' float a=clamp(g*tip*uColor.a,0.0,1.0);',
+' float crest=pow(g,5.0);',
+' vec3 col=clamp(mix(uColor.rgb,vec3(0.85,0.96,1.0),0.32*crest)*uEmiss,0.0,1.0);',
+' if(uMode==1)col*=a;',
+' else if(uMode==3)col=mix(vec3(1.0),col,a);',
+' gl_FragColor=vec4(col,a);',
+'}'].join('\n');
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+function program(v,f){const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,v));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;}
+let P;try{P=program(vertex,frag);}catch(e){$('error').hidden=false;$('error').textContent=e.message;throw e;}
+gl.useProgram(P);
+const A={pos:gl.getAttribLocation(P,'aPos'),uv:gl.getAttribLocation(P,'aUV')};
+const U=Object.fromEntries(['uAngles','uZoom','uAspect','uTex','uColor','uST','uSpeed','uEmiss','uTime','uMode','uRaw','uFlat'].map(k=>[k,gl.getUniformLocation(P,k)]));
+function mesh(vertices,triangles,lines){const v=gl.createBuffer(),i=gl.createBuffer(),l=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(triangles),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,l);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(lines),gl.STATIC_DRAW);return {v,i,l,count:triangles.length,lineCount:lines.length};}
+function slash(which){
+ const verts=[],idx=[],lines=[],N=110,M=12;
+ for(let i=0;i<=N;i++){
+  const u=i/N,a=(-114+u*215)*Math.PI/180,taper=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.72);
+  for(let j=0;j<=M;j++){
+   const v=j/M,w=(v-.5)*.64*taper;
+   let x=(1.42+w)*Math.cos(a)-.24,y=(1.12+w)*Math.sin(a);
+   const rot=which===0?-.53:-.88,scale=which===0?1:.86;
+   let X=(x*Math.cos(rot)-y*Math.sin(rot))*scale+(which===0?0:-.25),Y=(x*Math.sin(rot)+y*Math.cos(rot))*scale+(which===0?0:.22);
+   X-=.38;Y+=.04;
+   const Z=(which===0?.26:-.20)+.14*Math.sin(Math.PI*u)+.09*Math.sin(Math.PI*v)*taper;
+   verts.push(X,Y,Z,u,v);
+  }
+ }
+ for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1,c=b+1,d=a+1;idx.push(a,d,b,d,c,b);if(i%7===0)lines.push(a,d);if(j%3===0)lines.push(a,b);}
+ for(let i=0;i<N;i++){lines.push(i*(M+1)+M,(i+1)*(M+1)+M);}
+ return mesh(verts,idx,lines);
+}
+const slashes=[slash(0),slash(1)];
+function quad(x0,y0,x1,y1,z){return mesh([x0,y0,z,0,0,x1,y0,z,1,0,x1,y1,z,1,1,x0,y1,z,0,1],[0,1,2,0,2,3],[0,1,1,2,2,3,3,0]);}
+const plate=quad(-.22,-.7,.48,.72,.05),plateInner=quad(-.19,-.67,.45,.69,.055),plateStripe=quad(-.19,-.44,.45,-.42,.06);
+const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
+let texReady=false;
+const image=new Image();image.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);texReady=true;};image.onerror=()=>{$('error').hidden=false;$('error').textContent='Gradient03Repeat.png 加载失败';};image.src='./assets/Gradient03Repeat.png';
+gl.uniform1i(U.uTex,0);
+function bind(m,wireMode=false){gl.bindBuffer(gl.ARRAY_BUFFER,m.v);gl.enableVertexAttribArray(A.pos);gl.enableVertexAttribArray(A.uv);gl.vertexAttribPointer(A.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,20,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wireMode?m.l:m.i);gl.drawElements(wireMode?gl.LINES:gl.TRIANGLES,wireMode?m.lineCount:m.count,gl.UNSIGNED_SHORT,0);}
+function flat(m,c,wireMode=false){gl.uniform1i(U.uFlat,1);gl.uniform4f(U.uColor,...c,1);bind(m,wireMode);gl.uniform1i(U.uFlat,0);}
+function drawPlate(){gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);flat(plate,[.32,.38,.42]);flat(plateInner,[.12,.15,.18]);flat(plateStripe,[.54,.61,.65]);}
+function transparentState(){
+ gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);
+ const pair=[[gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA],[gl.ONE,gl.ONE_MINUS_SRC_ALPHA],[gl.SRC_ALPHA,gl.ONE],[gl.DST_COLOR,gl.ZERO]][params.mode];
+ gl.blendFuncSeparate(pair[0],pair[1],gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(({LEqual:gl.LEQUAL,Always:gl.ALWAYS,Greater:gl.GREATER})[params.ztest]);gl.depthMask(params.zwrite==='On');
+ if(params.cull==='Off')gl.disable(gl.CULL_FACE);else{gl.enable(gl.CULL_FACE);gl.cullFace(params.cull==='Back'?gl.BACK:gl.FRONT);}
+}
+function drawSlashes(){
+ transparentState();
+ gl.uniform4f(U.uST,params.tx,params.ty,params.ox,params.oy);gl.uniform2f(U.uSpeed,params.sx,params.sy);gl.uniform1f(U.uEmiss,params.emiss);gl.uniform1f(U.uTime,time);gl.uniform1i(U.uMode,params.mode);gl.uniform1i(U.uRaw,originalPreset?1:0);
+ const zScore=i=>Math.cos(angleX)*Math.cos(angleY)*(i===0?.26:-.20);
+ let list=overlap?[0,1]:[0];list.sort((a,b)=>params.order==='Back-to-front'?zScore(a)-zScore(b):zScore(b)-zScore(a));
+ for(const i of list){const c=rgb(i===0?params.color:params.color2);gl.uniform4f(U.uColor,...c,params.alpha);bind(slashes[i]);}
+ if(wire){gl.disable(gl.BLEND);gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);for(const i of list)flat(slashes[i],[.75,.91,.88],true);}
+}
+function frame(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!paused)time+=dt;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),W=Math.max(1,Math.round(rect.width*dpr)),H=Math.max(1,Math.round(rect.height*dpr));if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ gl.viewport(0,0,W,H);gl.depthMask(true);gl.clearColor(...rgb(params.bg),1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(P);gl.uniform2f(U.uAngles,angleX,angleY);gl.uniform1f(U.uZoom,zoom);gl.uniform1f(U.uAspect,W/H);
+ if(texReady){if(params.queue==='Geometry'){drawSlashes();if(occluder)drawPlate();}else{if(occluder)drawPlate();drawSlashes();}}
+ $('renderStatus').textContent=(texReady?'WEBGL / ':'LOADING / ')+params.queue+' · ZWrite '+params.zwrite+' · ZTest '+params.ztest;
+ requestAnimationFrame(frame);
+}
+canvas.style.touchAction='none';let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;angleY+=(e.clientX-drag.x)*.009;angleX+=(e.clientY-drag.y)*.009;drag={x:e.clientX,y:e.clientY};});
+for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,()=>{drag=null;canvas.style.cursor='grab';});canvas.style.cursor='grab';
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.5,2.8);},{passive:false});
+requestAnimationFrame(frame);
+
 </script>
 </body></html>
