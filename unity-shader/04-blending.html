@@ -20,7 +20,7 @@
 <div class="layout">
 <section class="card viewer"><div class="bar"><span class="eyebrow">SOURCE × DESTINATION</span><span class="tag">LIVE / 4 MODES</span></div>
 <div class="blend-stage"><canvas id="blendCanvas" aria-label="Four blend modes with identical source and destination"></canvas><div class="blend-labels" id="blendLabels"></div><div class="error" id="blendError" hidden></div></div>
-<p class="blend-note">同一组输入、同一张渐变纹理。数值为第一层中心片元的 RGB 计算（不计第二层）；图中圆点标记该位置。</p></section>
+<p class="blend-note">同一组输入、同一张渐变纹理。RGB 数值为灰度 g=1、仅第一层时的理论合成结果；圆点标记第一层中心，不是实际屏幕读数。</p></section>
 <section class="card code-card"><div class="code-top"><span>SHADERLAB / BLEND FACTORS</span><button class="copy" id="copyBlend">COPY</button></div><div class="lesson"><h2>同一片元，四种混合</h2><p>调节同一组参数，比较源颜色、Alpha 与目标颜色对合成的影响。</p><div class="formula">Cout = Cs × SrcFactor + Cd × DstFactor</div></div><div class="codebox" id="blendCode"></div><div class="adjust blend-adjust" id="blendAdjust"></div></section>
 </div>
 <div class="sectionhead"><div><div class="eyebrow">03 / RENDER STATES</div><h2>渲染设置</h2></div><div class="meta">SIDE BY SIDE / LIVE</div></div>
