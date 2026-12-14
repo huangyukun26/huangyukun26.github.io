@@ -25,12 +25,12 @@
 <div class="footbar"><span>DRAG / ORBIT · SCROLL / ZOOM</span><span>4 BLEND MODES · WEBGL</span></div>
 <div class="timeline"><div class="time-head"><span id="phaseName">IMPACT / 爆发</span><output id="timeValue">1.35 s</output></div><input id="timeline" type="range" min="0" max="4.4" step="0.01" value="1.35" aria-label="技能时间轴"><div class="time-marks"><button data-time="0.32">聚集</button><button data-time="1.35">爆发</button><button data-time="2.35">消散</button><button data-time="3.65">残留</button></div></div>
 <div class="layerbar"><div class="layerhead"><span class="eyebrow">LAYER BREAKDOWN / 特效拆解</span><div><button class="btn active" id="allLayers">完整效果</button> <button class="btn" id="soloLayer">单独显示</button></div></div><div class="layergrid" id="layers"></div></div></section>
-<section class="card code-card"><div class="code-top"><span id="lessonFile">EMPYREAN BURST / MATERIAL</span><button class="copy" id="copyMain">COPY</button></div><div class="lesson"><h2 id="lessonTitle"></h2><p id="lessonText"></p><div class="formula" id="formula"></div></div><div class="adjust" id="adjust"></div><div class="core-head"><span>CORE SHADER / 核心代码</span><button id="showAllCode" class="copy">全部四层</button></div><div class="codebox" id="mainCode"></div></section></div>
+<section class="card code-card"><div class="code-top"><span id="lessonFile">EMPYREAN BURST / MATERIAL</span><button class="copy" id="copyMain">COPY</button></div><div class="adjust" id="adjust"></div><div class="core-head"><span>CORE SHADER / 核心代码</span><button id="showAllCode" class="copy">全部四层</button></div><div class="codebox" id="mainCode"></div></section></div>
 <div class="sectionhead"><div><div class="eyebrow">02 / RENDER STATES</div><h2>渲染设置</h2></div><div class="meta">SIDE BY SIDE / LIVE</div></div>
 <div class="tabs" id="labTabs"></div><div class="layout">
 <section class="card viewer"><div class="bar"><span class="eyebrow" id="labTitle">DEPTH WRITE</span><span class="tag">A / B</span></div><div class="lab-stage"><canvas id="labCanvas" aria-label="Render state comparison"></canvas><div class="error" id="labError" hidden></div></div><div class="lab-captions"><div><b id="leftTitle"></b><span id="leftDesc"></span></div><div><b id="rightTitle"></b><span id="rightDesc"></span></div></div><div class="lab-controls" id="labControls"></div></section>
 <section class="card code-card"><div class="code-top"><span>SHADERLAB / RENDER STATE</span><button class="copy" id="copyLab">COPY</button></div><div class="lesson"><h2 id="labHeading"></h2><p id="labIntro"></p></div><div class="codebox" id="labCode"></div><div class="lab-explain" id="labNote"></div></section></div>
-<div class="assets"><a href="./assets/Gradient03Repeat.png" target="_blank" rel="noreferrer"><img src="./assets/Gradient03Repeat.png" alt="原工程渐变纹理"></a><div><a href="./assets/Gradient03Repeat.png" target="_blank" rel="noreferrer">Gradient03Repeat.png</a><br>原工程纹理 · 用于能量冲击波的渐变轮廓</div></div>
+
 <footer class="footer"><a href="03-clip.html">← 03 CLIP</a><span>CS01_02 / 04 BLENDING</span><a href="index.html">LESSONS ↗</a></footer></main>
 <script type="module">
 const $=id=>document.getElementById(id),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -76,8 +76,7 @@ function updateParams(){
 }
 function updateLesson(){
  syncLayerUI();const d=layers[selected];
- if(!d){$('lessonFile').textContent='EMPYREAN BURST / MATERIAL';$('lessonTitle').textContent='四层合成';$('lessonText').textContent='调节烟雾、冲击波、闪光与地面侵蚀，观察各层的混合贡献。';$('formula').textContent='Multiply → Premultiplied → Alpha → Additive';}
- else{$('lessonFile').textContent='HLSL / '+d.id.toUpperCase();$('lessonTitle').textContent=d.title+' · '+d.mode;$('lessonText').textContent=d.summary;$('formula').textContent=d.formula;}
+ $('lessonFile').textContent=d?'HLSL / '+d.id.toUpperCase():'EMPYREAN BURST / MATERIAL';
  updateParams();showCode(selected);
 }
 $('showAllCode').onclick=()=>showCode(-1);
