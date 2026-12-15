@@ -283,6 +283,10 @@ function sync(){
   for(const s of ['A','B'])el('edgeCodeLabel'+s).textContent='WEBGL + GLSL / FINAL COMPOSITE';
   code('edgeCodeA',['// 普通 Alpha：Blend 帮颜色乘 Alpha','gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);','vec4 c = texture2D(straightTex, uv);','gl_FragColor = c;']);
   code('edgeCodeB',['// 纹理已经预乘：直接使用，不重复乘','gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);','vec4 c = texture2D(premultTex, uv);','gl_FragColor = c;']);
+  if(state.hidden.toLowerCase()==='#38e8ff'){
+   el('edgeResultA').innerHTML='<b>透明区已改成能量环同色。</b>采样时不会混进其他颜色，杂色边消失了。';
+   el('edgeNote').textContent='现在两边都能干净地过渡到地板。A 修整了透明区的颜色，B 在采样前预乘。点“重置”恢复透明区杂色，再看区别。';
+  }
  }
  dirty=true;
 }
