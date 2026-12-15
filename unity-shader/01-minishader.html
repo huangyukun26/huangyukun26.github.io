@@ -55,7 +55,7 @@ function drawRaster(){
  }
  ctx.strokeStyle='#d4ebbd';ctx.lineWidth=1.5*d;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke();
  ctx.fillStyle='#eef5e7';ctx.font=`${10*d}px monospace`;p.forEach(([x,y],i)=>{const uv=triangleVertices[i].uv;ctx.fillText('ABC'[i]+' ('+uv[0].toFixed(2)+', '+uv[1].toFixed(2)+')',x+(i===1?-77:4)*d,y+(i===2?-8:16)*d)});
- const weights=[1-selected.u-selected.v,selected.u,selected.v],q=screenWeights(weights),x=p.reduce((s,v,i)=>s+v[0]*q[i],0),y=p.reduce((s,v,i)=>s+v[1]*q[i],0),ix=Math.floor((x-g.x)/g.cell),iy=Math.floor((y-g.y)/g.cell),uv=selectedUV();
+ let weights=[1-selected.u-selected.v,selected.u,selected.v],q=screenWeights(weights),x=p.reduce((s,v,i)=>s+v[0]*q[i],0),y=p.reduce((s,v,i)=>s+v[1]*q[i],0),ix=Math.floor((x-g.x)/g.cell),iy=Math.floor((y-g.y)/g.cell);const centre=bary(g.x+(ix+.5)*g.cell,g.y+(iy+.5)*g.cell,p);if(centre.every(v=>v>=0)){const corrected=perspectiveWeights(centre);selected={u:corrected[1],v:corrected[2]};}const uv=selectedUV();
  ctx.strokeStyle='#fff';ctx.lineWidth=2*d;ctx.strokeRect(g.x+ix*g.cell+1*d,g.y+iy*g.cell+1*d,g.cell-3*d,g.cell-3*d);
  ctx.fillStyle='#eff7e8';ctx.font=`${10*d}px monospace`;ctx.fillText('UV '+uv[0].toFixed(3)+', '+uv[1].toFixed(3),g.x,g.y+g.size+32*d);
  const sample=$('sampleValue');if(sample)sample.textContent='选中片元 UV = ('+uv[0].toFixed(3)+', '+uv[1].toFixed(3)+')';
