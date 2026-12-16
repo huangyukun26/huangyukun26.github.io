@@ -40,3 +40,5 @@
 .certificate-caption{display:flex;align-items:center;gap:9px;padding:14px 20px 18px;color:#66717e;font-size:13px}
 .certificate-caption i{color:#28a36a}
 @media(max-width:650px){.certificate-modal{padding:12px}.certificate-dialog{border-radius:14px}.certificate-topbar{padding:14px}.certificate-frame{margin:0 10px;border-radius:10px}.certificate-caption{padding:12px 14px 15px;align-items:flex-start}.award-actions{gap:6px}}
+
+html{overflow-y:scroll}
