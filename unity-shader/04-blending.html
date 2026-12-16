@@ -74,7 +74,7 @@ function waveCoreCode(){
   ['// 采样纹理，画到地面上',''],
   [correctPremult?'Blend One OneMinusSrcAlpha':'Blend SrcAlpha OneMinusSrcAlpha',correctPremult?'直接使用纹理里已经乘好的颜色。':'混合时给颜色乘 Alpha。'],
   ['ZWrite Off',''],
-  ['half4 wave = tex2D(_WaveTex, uv);','纹理缩放采样后，观察波纹的边缘。'],
+  ['half4 wave = tex2D(_WaveTex, uv);','采样波纹纹理。'],
   ...(correctPremult?[['wave.rgb *= _Alpha;','一起调整本层强度。']]:[]),
   ['wave.a *= _Alpha;','调节冲击波透明度。'],
   ['return wave;','与已经画好的地面合成。']
@@ -182,10 +182,10 @@ function renderMain(){if(!main||!mainMeshes)return;if(ready&&(solo?selected===1:
  if(active(2)){draw(mainMeshes.groundFlash,2,8,1,.92);draw(mainMeshes.burst,2,2);}
 }
 const labs=[
-{title:'ZWrite',sub:'是否写入深度',heading:'深度写入',intro:'故意先画靠近相机的蓝色透明面，再画远处的橙色透明面。两张都使用普通 Alpha。',a:'ZWrite Off',b:'ZWrite On',ad:'蓝色不写深度，橙色仍能混合进重叠区域。',bd:'蓝色先写深度，后画的橙色在重叠处被深度测试拒绝。',note:'ZWrite Off 不是关闭 ZTest。两侧均使用 LEqual；差异只来自是否写深度。正常透明排序通常应从远到近。',code:[['Blend SrcAlpha OneMinusSrcAlpha','两边使用相同混合方式。'],['ZTest LEqual','只通过未被更近深度遮挡的片元。'],['ZWrite Off // A','关闭深度写入。'],['ZWrite On  // B','打开深度写入。'],['Draw(nearBlue);','刻意先画近处。'],['Draw(farOrange);','再画远处；观察重叠区域。']],buttons:['近层先画','远层先画']},
-{title:'ZTest',sub:'遮挡比较',heading:'深度测试',intro:'先画不透明方块，再画位于方块后面的亮色能量带。切换深度测试，看能量是否穿过方块。',a:'ZTest LEqual',b:'ZTest Always',ad:'方块遮住后方能量带。',bd:'即使在方块后面，能量带也被绘制。',note:'LEqual 比较当前片元深度与深度缓冲；Always 不比较，直接通过。两侧能量带的 ZWrite 都为 Off。',code:[['Draw(opaqueBlock);','不透明方块先写入深度。'],['ZWrite Off','能量带不写入深度。'],['ZTest LEqual // A','正常遮挡。'],['ZTest Always // B','忽略已有深度。'],['Blend SrcAlpha One','相同的加法混合。']],buttons:['能量带在后','能量带在前']},
+{title:'ZWrite',sub:'是否写入深度',heading:'深度写入',intro:'故意先画靠近相机的蓝色透明面，再画远处的橙色透明面。两张都使用普通 Alpha。',a:'ZWrite Off',b:'ZWrite On',ad:'蓝色不写深度，橙色仍能混合进重叠区域。',bd:'蓝色先写深度，后画的橙色在重叠处被深度测试拒绝。',note:'ZWrite Off 不是关闭 ZTest。两侧均使用 LEqual；差异只来自是否写深度。正常透明排序通常应从远到近。',code:[['Blend SrcAlpha OneMinusSrcAlpha','两边使用相同混合方式。'],['ZTest LEqual','只通过未被更近深度遮挡的片元。'],['ZWrite Off // A','关闭深度写入。'],['ZWrite On  // B','打开深度写入。'],['Draw(nearBlue);','刻意先画近处。'],['Draw(farOrange);','绘制远层。']],buttons:['近层先画','远层先画']},
+{title:'ZTest',sub:'遮挡比较',heading:'深度测试',intro:'不透明方块遮挡后方的能量带。',a:'ZTest LEqual',b:'ZTest Always',ad:'方块遮住后方能量带。',bd:'即使在方块后面，能量带也被绘制。',note:'LEqual 比较当前片元深度与深度缓冲；Always 不比较，直接通过。两侧能量带的 ZWrite 都为 Off。',code:[['Draw(opaqueBlock);','不透明方块先写入深度。'],['ZWrite Off','能量带不写入深度。'],['ZTest LEqual // A','正常遮挡。'],['ZTest Always // B','忽略已有深度。'],['Blend SrcAlpha One','相同的加法混合。']],buttons:['能量带在后','能量带在前']},
 {title:'Cull',sub:'正反面剔除',heading:'面剔除',intro:'两张三角形网格具有相反的顶点绕序。蓝色为正面，橙色为背面。',a:'Cull Back',b:'Cull Off',ad:'仅保留蓝色正面。',bd:'正面和背面都可见。',note:'Cull 依据三角形投影后的顶点绕序判断正反面，不是根据纹理或 Alpha。Cull Front 则只保留背面。',code:[['Cull Back // A','背面不进入后续片元着色。'],['Cull Off  // B','两种绕序均绘制。'],['// Cull Front','反过来剔除正面。']],buttons:['Back vs Off','Front vs Off']},
-{title:'Render Queue',sub:'提交顺序',heading:'渲染队列',intro:'两张半透明面片关闭深度写入。用不同 Queue 值明确指定谁先提交，观察相同重叠位置的颜色。',a:'Blue → Orange',b:'Orange → Blue',ad:'蓝色 Queue=3000，橙色=3010。',bd:'橙色 Queue=3000，蓝色=3010。',note:'Unity Queue 决定大类提交顺序；同一透明队列内部通常按相机距离排序。本实验用不同 Queue 值强制顺序，并非交换深度。',code:[['Tags { "Queue" = "Transparent" }','3000，较早提交。'],['Tags { "Queue" = "Transparent+10" }','3010，较晚提交。'],['ZWrite Off','排除深度写入影响。'],['Blend SrcAlpha OneMinusSrcAlpha','普通 Alpha 叠加依赖顺序。'],['// A: Blue 3000, Orange 3010','橙色贡献最后混入。'],['// B: Orange 3000, Blue 3010','蓝色贡献最后混入。']],buttons:['Alpha 混合','Additive 对照']}
+{title:'Render Queue',sub:'提交顺序',heading:'渲染队列',intro:'两张半透明面片关闭深度写入，Queue 决定绘制顺序。',a:'Blue → Orange',b:'Orange → Blue',ad:'蓝色 Queue=3000，橙色=3010。',bd:'橙色 Queue=3000，蓝色=3010。',note:'Unity Queue 决定大类提交顺序；同一透明队列内部通常按相机距离排序。本实验用不同 Queue 值强制顺序，并非交换深度。',code:[['Tags { "Queue" = "Transparent" }','3000，较早提交。'],['Tags { "Queue" = "Transparent+10" }','3010，较晚提交。'],['ZWrite Off','排除深度写入影响。'],['Blend SrcAlpha OneMinusSrcAlpha','普通 Alpha 叠加依赖顺序。'],['// A: Blue 3000, Orange 3010','橙色贡献最后混入。'],['// B: Orange 3000, Blue 3010','蓝色贡献最后混入。']],buttons:['Alpha 混合','Additive 对照']}
 ];
 let labSelected=0,variant=0;
 for(let i=0;i<labs.length;i++){const d=labs[i],b=document.createElement('button');b.innerHTML=esc(d.title)+'<small>'+esc(d.sub)+'</small>';b.onclick=()=>{labSelected=i;variant=0;updateLab();};$('labTabs').appendChild(b);}
