@@ -8,6 +8,31 @@
   <link rel="stylesheet" href="styles.css?v=nav2">
   <link rel="stylesheet" href="gif.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    .contact-section{margin-top:42px;scroll-margin-top:90px}
+    .contact-card{padding:22px;border:1px solid #e8edf2;border-radius:10px;background:var(--card);box-shadow:0 2px 8px rgba(1,47,99,.08)}
+    .contact-card>p:first-child{margin:0 0 18px;color:var(--muted)}
+    .contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .contact-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .contact-field label{font-weight:600;font-size:14px}
+    .contact-optional{font-weight:400;color:var(--muted);font-size:12px}
+    .contact-field input,.contact-field textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid #dce5ed;border-radius:7px;background:#fff;color:var(--text);font:inherit;line-height:1.5}
+    .contact-field input:focus,.contact-field textarea:focus{outline:2px solid rgba(47,128,237,.25);outline-offset:1px;border-color:var(--accent)}
+    .contact-field textarea{min-height:116px;resize:vertical}
+    .contact-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+    .contact-actions .btn-accent{border:0;cursor:pointer;line-height:1.5;font-family:inherit;font-weight:600;font-size:13px;margin:0;padding:9px 16px}
+    .contact-actions .btn-accent:hover{filter:brightness(.96)}
+    .contact-actions .btn-accent:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .contact-privacy{color:var(--muted);font-size:12px;margin:0;line-height:1.5}
+    .contact-privacy i{color:var(--accent);margin-right:4px}
+    .contact-status{padding:12px 14px;border:1px solid #cbe5d4;border-radius:7px;color:#22653d;background:#f2faf5;margin:0 0 16px}
+    .school-logo-wrap{display:grid;place-items:center;position:relative}
+    .school-logo-wrap .school-logo{display:block;width:100%;height:100%}
+    .school-logo-wrap [hidden],.contact-card [hidden]{display:none}
+    .school-logo-fallback{width:100%;height:100%;display:grid;place-items:center;text-align:center;border-radius:8px;background:#f3f5f8;color:#62738a;font-size:10px;font-weight:700;line-height:1.2}
+    @media(max-width:600px){.contact-fields{grid-template-columns:1fr;gap:12px}.contact-card{padding:16px}}
+  </style>
 </head>
 <body>
 <header class="masthead">
@@ -46,7 +71,7 @@
       </ul>
     </div>
 
-    <p>Feel free to reach out if you’d like to discuss research or potential collaboration.</p>
+    <p>Feel free to <a href="#contact">reach out</a> if you’d like to discuss research or potential collaboration.</p>
 
     <div class="highlight-blocks">
       <div class="highlight-block floating-card">
@@ -100,7 +125,10 @@
           <h2>Education</h2>
 
           <div class="timeline-item">
-            <img class="timeline-logo school-logo" src="https://cdn.urongda.com/images/normal/medium/the-hong-kong-university-of-science-and-technology-guangzhou-logo-1024px.png" alt="HKUST(GZ) emblem">
+            <span class="timeline-logo school-logo-wrap">
+              <img class="school-logo" src="assets/images/hkust-gz-logo.png" alt="HKUST(GZ) emblem" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <span class="school-logo-fallback" hidden aria-hidden="true">HKUST<br>(GZ)</span>
+            </span>
             <div class="timeline-content">
               <div class="timeline-title">The Hong Kong University of Science and Technology (Guangzhou)</div>
               <div class="timeline-subtitle">Ph.D. Student · 2026 – Present</div>
@@ -108,7 +136,10 @@
           </div>
 
           <div class="timeline-item">
-            <img class="timeline-logo school-logo" src="https://cdn.urongda.com/images/normal/medium/beijing-forestry-university-logo-1024px.png" alt="Beijing Forestry University emblem">
+            <span class="timeline-logo school-logo-wrap">
+              <img class="school-logo" src="assets/images/bjfu-logo.png" alt="Beijing Forestry University emblem" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+              <span class="school-logo-fallback" hidden aria-hidden="true">BJFU</span>
+            </span>
             <div class="timeline-content">
               <div class="timeline-title">Beijing Forestry University</div>
               <div class="timeline-subtitle">B.Eng. in Computer Science and Technology · 2022 – 2026</div>
@@ -117,9 +148,53 @@
         </div>
       </div>
     </section>
+
+    <section class="contact-section" id="contact" aria-labelledby="contact-title">
+      <h1 id="contact-title">💬 Contact &amp; Questions</h1>
+      <div class="contact-card">
+        <p>Have a question or interested in research collaboration? Feel free to leave me a message. Anonymous messages are welcome.</p>
+        <p class="contact-status" id="contact-status" role="status" hidden>Thank you! Your message has been submitted.</p>
+        <form action="https://formsubmit.co/yhuang743@connect.hkust-gz.edu.cn" method="POST">
+          <input type="hidden" name="_subject" value="New message from Yukun Huang's website">
+          <input type="hidden" name="_next" value="https://huangyukun26.github.io/index.html?contact=sent#contact">
+          <input type="hidden" name="_template" value="table">
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+          <div class="contact-fields">
+            <div class="contact-field">
+              <label for="contact-name">Name <span class="contact-optional">(optional)</span></label>
+              <input type="text" name="name" id="contact-name" placeholder="Your name" autocomplete="name" maxlength="100">
+            </div>
+            <div class="contact-field">
+              <label for="contact-email">Email <span class="contact-optional">(optional)</span></label>
+              <input type="email" name="email" id="contact-email" placeholder="Your email, if you'd like a reply" autocomplete="email" maxlength="254">
+            </div>
+          </div>
+          <div class="contact-field">
+            <label for="contact-message">Message</label>
+            <textarea name="message" id="contact-message" rows="5" placeholder="Write your question or message here..." maxlength="4000" required></textarea>
+          </div>
+          <div class="contact-actions">
+            <button type="submit" class="btn-accent"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Send Message</button>
+            <p class="contact-privacy"><i class="fa-solid fa-lock" aria-hidden="true"></i> Sent privately via <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>; not posted on this website.</p>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 </div>
 
 <footer class="site-footer">© 2026 Yukun Huang · Adapted from AcadHomepage / Academic Homepage Plus.</footer>
+
+<script>
+  (() => {
+    const status = document.getElementById('contact-status');
+    const url = new URL(window.location.href);
+    if (status && url.searchParams.get('contact') === 'sent') {
+      status.hidden = false;
+      url.searchParams.delete('contact');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+  })();
+</script>
 </body>
 </html>
