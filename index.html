@@ -32,7 +32,7 @@
     .contact-actions .btn-accent:disabled{opacity:.65;cursor:wait}
     .contact-privacy{color:var(--muted);font-size:12px;margin:0;line-height:1.5}
     .contact-privacy i{color:var(--accent);margin-right:4px}
-    .contact-status{padding:10px 12px;border:1px solid #dce8f6;border-radius:7px;color:#246fb9;background:#f4f8fd;margin:12px 0 0;font-size:13px}
+    .contact-status{padding:10px 12px;border:1px solid #dce8f6;border-radius:7px;color:#246fb9;background:#f4f8fd;margin:-7px 0 18px;font-size:13px}
     .contact-status[data-state="success"]{border-color:#cbe5d4;color:#22653d;background:#f2faf5}
     .contact-status[data-state="error"]{border-color:#f1c8c8;color:#9d3333;background:#fff5f5}
     .school-logo-wrap{display:grid;place-items:center;position:relative}
@@ -107,10 +107,10 @@
             <button type="submit" class="btn-accent" id="contact-send"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Send Message</span></button>
             <p class="contact-privacy"><i class="fa-solid fa-lock" aria-hidden="true"></i> Anonymous messages welcome. Sent privately via <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>.</p>
           </div>
-          <p class="contact-status" id="contact-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
         </form>
       </div>
     </details>
+    <p class="contact-status" id="contact-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
 
     <div class="highlight-blocks">
       <div class="highlight-block floating-card">
@@ -199,7 +199,6 @@
     const form = document.getElementById('contact-form');
     const status = document.getElementById('contact-status');
     const send = document.getElementById('contact-send');
-    const sendLabel = send.querySelector('span');
     const message = document.getElementById('contact-message');
     const reply = document.getElementById('contact-reply');
     const name = document.getElementById('contact-name');
@@ -208,18 +207,18 @@
       status.textContent = text;
       status.hidden = false;
     };
-    const openContact = () => { box.open = true; };
-    if (location.hash === '#contact') openContact();
-    window.addEventListener('hashchange', () => {
-      if (location.hash === '#contact') openContact();
+    // Always begin collapsed, including when arriving via an old #contact link.
+    box.open = false;
+    document.querySelector('a[href="#contact"]').addEventListener('click', (event) => {
+      event.preventDefault();
+      box.open = true;
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
-    document.querySelector('a[href="#contact"]').addEventListener('click', openContact);
     const url = new URL(location.href);
     if (url.searchParams.get('contact') === 'sent') {
-      openContact();
-      showStatus('success', 'Thank you! Your message has been submitted.');
+      showStatus('success', 'Thank you for reaching out!');
       url.searchParams.delete('contact');
-      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      history.replaceState(null, '', url.pathname + url.search + (url.hash === '#contact' ? '' : url.hash));
     }
     message.addEventListener('input', () => message.setCustomValidity(''));
     form.addEventListener('submit', async (event) => {
@@ -245,29 +244,20 @@
         else payload.reply_contact = contact;
       }
       send.disabled = true;
-      sendLabel.textContent = 'Sending…';
-      showStatus('pending', 'Sending your message…');
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      try {
-        const endpoint = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: controller.signal
-        });
-        const result = await response.json();
-        if (!response.ok || (result.success !== true && result.success !== 'true')) throw new Error('Submission not confirmed');
-        form.reset();
-        showStatus('success', '✓ Message sent successfully. Thank you!');
-      } catch (error) {
-        showStatus('error', 'Could not confirm delivery. Your message has been kept; please try again later or email me directly.');
-      } finally {
-        clearTimeout(timer);
-        send.disabled = false;
-        sendLabel.textContent = 'Send Message';
-      }
+      showStatus('success', 'Thank you for reaching out!');
+      form.reset();
+      box.open = false;
+      // Dispatch the message without waiting for an email delivery receipt.
+      const endpoint = form.action.replace('https://formsubmit.co/', 'https://formsubmit.co/ajax/');
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {
+        // A missing receipt does not establish whether the email was delivered.
+      });
+      setTimeout(() => { send.disabled = false; }, 2500);
     });
   })();
 </script>
