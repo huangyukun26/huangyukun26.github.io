@@ -18,12 +18,17 @@ body{background:#f6f3eb;--text:#3a3734;--accent:#ad411c;--muted:#645d55;--line:#
 .page-content>.about-title{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .heading-with-gif{min-height:0;gap:12px;margin:26px 0 18px;padding-bottom:4px;border-color:var(--line)}
 .heading-with-gif .heading-gif{width:64px;height:64px;flex-basis:64px}
-.quote-accent{background:none;border:0;padding:0;margin:26px 0}
-.quote-accent h2{margin:0 0 10px;font:700 24px/1.2 var(--heading);color:var(--ink)}
+.quote-accent{position:relative;background:none;border:0;padding:2px 0 2px 19px;margin:24px 0}
+.quote-accent::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#68b6b2 25%,#efc668 25% 50%,#ed6532 50%)}
+.quote-accent p{margin:0 0 7px}
+.quote-accent p strong{color:var(--accent)}
+.news-venue{display:block;font-size:.91em;color:var(--muted);margin-top:1px}
+.site-shell .news-venue a{color:inherit;font-weight:400}
+.site-shell .news-venue a:hover{color:var(--accent)}
 .quote-accent ul,.news-list{list-style:none;padding:0;margin:0}
 .quote-accent li{position:relative;padding-left:23px;margin:3px 0}
 .quote-accent li::before{content:"";position:absolute;top:.77em;left:0;width:12px;height:3px;background:var(--orange)}
-.quote-accent .primary-gradient-text{background:none;color:inherit;font-weight:400}
+.quote-accent .primary-gradient-text{background:none;color:var(--ink);font-weight:700}
 .contact-section>summary,.contact-section>summary:hover{background:none;border:0;padding:5px 0;font-size:15px}
 .contact-card{background:#fffdf8;border-color:var(--line);box-shadow:none;border-radius:3px}
 .contact-field input,.contact-field textarea{border-color:var(--line);border-radius:2px}
