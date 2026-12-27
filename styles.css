@@ -46,23 +46,23 @@ html{overflow-y:scroll}
 @media(max-width:600px){.home-link{font-size:18px}.main-nav a{font-size:14px}}
 
 /* Perspective lines and star share the same endpoint at the selected tab. */
-.masthead{background:#1c2024;border:0;overflow:clip;--paper:#fff5df;--sun:#ff7946}
-.masthead-inner{position:relative;isolation:isolate;padding:0;height:clamp(96px,11vw,124px);--end:56.25%;--axis:72%}
+.masthead{background:#1c2024;border:0;overflow:clip;container-type:inline-size;--paper:#fff5df;--sun:#ff7946}
+.masthead-inner{position:relative;isolation:isolate;--gutter:max(0px, 50cqi - 590px);padding:0;height:clamp(96px,11vw,124px);--end:56.25%;--axis:72%}
 .masthead-inner:has(a.active:nth-child(2)){--end:68.75%}
 .masthead-inner:has(a.active:nth-child(3)){--end:81.25%}
 .masthead-inner:has(a.active:nth-child(4)){--end:93.75%}
 .masthead-inner::before,.masthead-inner::after{content:"";position:absolute;pointer-events:none;z-index:-1}
 .masthead-inner::before{
-  inset:0 auto 0 0;width:var(--end);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%2368b6b2' d='M0 118L550 89L0 145Z'/%3E%3Cpath fill='%23efc668' d='M0 107L550 89L0 116Z'/%3E%3Cpath fill='%23ed6532' d='M0 99L550 89L0 102Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  inset:0 auto 0 calc(-1 * var(--gutter));width:calc(var(--end) + var(--gutter));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%2368b6b2' d='M0 115L550 89L0 125Z'/%3E%3Cpath fill='%23efc668' d='M0 106L550 89L0 112Z'/%3E%3Cpath fill='%23ed6532' d='M0 99L550 89L0 103Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
 }
 .masthead-inner::after{
   left:var(--end);top:var(--axis);width:26px;height:26px;transform:translate(-50%,-50%);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%23ff7946' d='M13 0Q14 12 26 13Q14 14 13 26Q12 14 0 13Q12 12 13 0'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .home-link{font:900 clamp(28px,3.75vw,41px)/1 Jost,'Arial Black',Arial,sans-serif;letter-spacing:-.05em;text-transform:uppercase;color:var(--paper);display:flex;align-items:center;gap:.13em}
-.home-link::before{flex:none;content:"";width:1.05em;height:.66em;background:linear-gradient(#68b6b2 33.33%,#efc668 33.33% 66.66%,#ed6532 66.66%)}
-.main-nav::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--end);z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%23fff5df' d='M145 -4L550 89L179 -4Z'/%3E%3Cpath fill='%23efc668' d='M288 -4L550 89L298 -4Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.home-link::before{flex:none;content:"";position:absolute;left:calc(-1 * var(--gutter));top:50%;transform:translateY(-50%);width:calc(1.05em + var(--gutter));height:.60em;background:linear-gradient(#68b6b2 33.33%,#efc668 33.33% 66.66%,#ed6532 66.66%)}
+.main-nav::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--end);z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%23fff5df' d='M145 -4L550 89L173 -4Z'/%3E%3Cpath fill='%23efc668' d='M288 -4L550 89L298 -4Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .main-nav{width:50%;display:grid;grid-template-columns:repeat(4,1fr);gap:0;overflow:visible}
 .main-nav a{font:700 clamp(15px,1.72vw,18px)/1.2 Inter,Arial,sans-serif;text-align:center;padding:14px 0;color:var(--paper);border:0;white-space:nowrap}
 .main-nav a.active,.main-nav a:hover,.masthead a:focus-visible{color:var(--sun)}
@@ -74,6 +74,7 @@ html{scroll-padding-top:130px}
   .masthead-inner:has(a.active:nth-child(3)){--end:62.5%}
   .masthead-inner:has(a.active:nth-child(4)){--end:87.5%}
   .home-link{height:49px;width:max-content;font-size:26px}
+  .home-link::before{top:24.5px}
   .main-nav::before{display:none}
   .masthead-inner::before{top:auto;height:59px}
   .masthead-inner::after{width:19px;height:19px}
