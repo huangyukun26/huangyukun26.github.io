@@ -44,3 +44,51 @@
 html{overflow-y:scroll}
 
 @media(max-width:600px){.home-link{font-size:18px}.main-nav a{font-size:14px}}
+
+/* Perspective lines and star share the same endpoint at the selected tab. */
+.masthead{background:#1c2024;border:0;overflow:clip;--paper:#fff5df;--sun:#ff7946}
+.masthead-inner{position:relative;isolation:isolate;padding:0;height:clamp(96px,11vw,124px);--end:56.25%;--axis:72%}
+.masthead-inner:has(a.active:nth-child(2)){--end:68.75%}
+.masthead-inner:has(a.active:nth-child(3)){--end:81.25%}
+.masthead-inner:has(a.active:nth-child(4)){--end:93.75%}
+.masthead-inner::before,.masthead-inner::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.masthead-inner::before{
+  inset:0 auto 0 0;width:var(--end);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%2368b6b2' d='M0 118L550 89L0 145Z'/%3E%3Cpath fill='%23efc668' d='M0 107L550 89L0 116Z'/%3E%3Cpath fill='%23ed6532' d='M0 99L550 89L0 102Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.masthead-inner::after{
+  left:var(--end);top:var(--axis);width:26px;height:26px;transform:translate(-50%,-50%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%23ff7946' d='M13 0Q14 12 26 13Q14 14 13 26Q12 14 0 13Q12 12 13 0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.home-link{font:900 clamp(28px,3.75vw,41px)/1 Jost,'Arial Black',Arial,sans-serif;letter-spacing:-.05em;text-transform:uppercase;color:var(--paper);display:flex;align-items:center;gap:.13em}
+.home-link::before{flex:none;content:"";width:1.05em;height:.66em;background:linear-gradient(#68b6b2 33.33%,#efc668 33.33% 66.66%,#ed6532 66.66%)}
+.main-nav::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--end);z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 550 124' preserveAspectRatio='none'%3E%3Cpath fill='%23fff5df' d='M145 -4L550 89L179 -4Z'/%3E%3Cpath fill='%23efc668' d='M288 -4L550 89L298 -4Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.main-nav{width:50%;display:grid;grid-template-columns:repeat(4,1fr);gap:0;overflow:visible}
+.main-nav a{font:700 clamp(15px,1.72vw,18px)/1.2 Inter,Arial,sans-serif;text-align:center;padding:14px 0;color:var(--paper);border:0;white-space:nowrap}
+.main-nav a.active,.main-nav a:hover,.masthead a:focus-visible{color:var(--sun)}
+.masthead a:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
+html{scroll-padding-top:130px}
+@media(max-width:760px){
+  .masthead-inner{display:block;height:110px;--axis:85%;--end:12.5%}
+  .masthead-inner:has(a.active:nth-child(2)){--end:37.5%}
+  .masthead-inner:has(a.active:nth-child(3)){--end:62.5%}
+  .masthead-inner:has(a.active:nth-child(4)){--end:87.5%}
+  .home-link{height:49px;width:max-content;font-size:26px}
+  .main-nav::before{display:none}
+  .masthead-inner::before{top:auto;height:59px}
+  .masthead-inner::after{width:19px;height:19px}
+  .main-nav{width:100%}
+  .main-nav a{font-size:clamp(13px,3.8vw,16px)}
+}
+.home-link{width:6.65em;color:transparent;white-space:nowrap;overflow:hidden;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%205544%201000%22%3E%3Cpath%20fill%3D%22%23fff5df%22%20d%3D%22M121%20557H651V405H121ZM544%20150V850H713V150ZM74%20150V850H243V150ZM950%20500Q950%20438%20974.5%20390.5Q999%20343%201043.5%20316.0Q1088%20289%201148%20289Q1209%20289%201253.0%20316.0Q1297%20343%201321.0%20390.5Q1345%20438%201345%20500Q1345%20562%201320.5%20609.5Q1296%20657%201251.5%20684.0Q1207%20711%201148%20711Q1088%20711%201043.5%20684.0Q999%20657%20974.5%20609.5Q950%20562%20950%20500ZM771%20500Q771%20581%20798.5%20649.0Q826%20717%20876.5%20767.0Q927%20817%20996.0%20844.5Q1065%20872%201148%20872Q1230%20872%201299.0%20844.5Q1368%20817%201418.5%20767.0Q1469%20717%201496.5%20649.0Q1524%20581%201524%20500Q1524%20419%201496.0%20352.0Q1468%20285%201417.0%20236.0Q1366%20187%201297.5%20160.5Q1229%20134%201148%20134Q1068%20134%20999.0%20160.5Q930%20187%20879.0%20236.0Q828%20285%20799.5%20352.0Q771%20419%20771%20500ZM1763%20493%201954%20785%202146%20493%202188%20850H2366L2253%20115L1954%20542L1656%20115L1543%20850H1721ZM2537%20850H2890V711H2537ZM2537%20289H2890V150H2537ZM2537%20550H2870V414H2537ZM2425%20150V850H2587V150ZM2979%20150V850H3148V150ZM3085%20289H3222Q3273%20289%203302.0%20312.0Q3331%20335%203331%20379Q3331%20422%203302.0%20445.0Q3273%20468%203222%20468H3085V607H3222Q3311%20607%203371.5%20579.5Q3432%20552%203463.0%20500.5Q3494%20449%203494%20379Q3494%20307%203463.0%20256.0Q3432%20205%203371.5%20177.5Q3311%20150%203222%20150H3085ZM3663%20715H4033L4022%20586H3675ZM3846%20407%203945%20634%203939%20677%204023%20850H4215L3846%20106L3478%20850H3669L3756%20670L3748%20633ZM4586%20597H4772Q4763%20624%204747.5%20647.5Q4732%20671%204710.0%20688.5Q4688%20706%204657.0%20715.5Q4626%20725%204588%20725Q4526%20725%204478.5%20697.5Q4431%20670%204403.5%20619.5Q4376%20569%204376%20500Q4376%20430%204404.5%20381.5Q4433%20333%204481.5%20307.0Q4530%20281%204588%20281Q4649%20281%204689.5%20308.5Q4730%20336%204754%20378L4904%20300Q4871%20251%204825.5%20213.5Q4780%20176%204721.0%20155.0Q4662%20134%204588%20134Q4505%20134%204434.0%20160.0Q4363%20186%204310.0%20234.0Q4257%20282%204228.0%20349.5Q4199%20417%204199%20500Q4199%20583%204227.5%20651.5Q4256%20720%204307.0%20769.5Q4358%20819%204428.0%20845.5Q4498%20872%204582%20872Q4671%20872%204740.0%20840.5Q4809%20809%204855.0%20753.0Q4901%20697%204923.0%20624.0Q4945%20551%204940%20467H4586ZM5116%20850H5469V711H5116ZM5116%20289H5469V150H5116ZM5116%20550H5449V414H5116ZM5004%20150V850H5166V150Z%22/%3E%3C/svg%3E") right center/5.47em auto no-repeat}
+.home-link{height:1em;flex:none}
+.main-nav a{text-shadow:0 0 3px #1c2024,0 0 6px #1c2024,0 0 8px #1c2024}
+@media(max-width:760px){.home-link{height:49px}}
+@media(forced-colors:active){.home-link{color:LinkText;background:none}}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .masthead-inner::after{view-transition-name:nav-star}
+  .masthead-inner::before{view-transition-name:nav-rays}
+  .main-nav::before{view-transition-name:nav-beam}
+  ::view-transition-group(nav-star),::view-transition-group(nav-rays),::view-transition-group(nav-beam){animation-duration:.32s}
+}
