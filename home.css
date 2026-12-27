@@ -83,3 +83,5 @@ body{background:#f6f3eb;--text:#3a3734;--accent:#ad411c;--muted:#645d55;--line:#
 .certificate-caption,.certificate-close{color:var(--muted)}
 .certificate-close:hover{background:#ede5d7}
 @media(max-width:850px){.paper-box{gap:16px}.paper-box-image{width:100%}}
+
+.page-content h1.page-title::before{content:"";width:20px;height:20px;flex:none;background:var(--orange)}
