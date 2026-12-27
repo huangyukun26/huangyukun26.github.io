@@ -1,0 +1,48 @@
+@font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/IBMPlexSans_400Regular.woff") format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/IBMPlexSans_700Bold.woff") format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url("assets/fonts/BarlowCondensed_700Bold.woff") format("woff");font-weight:700;font-display:swap}
+
+body{background:#f6f3eb;--text:#3a3734;--accent:#ad411c;--muted:#645d55;--line:#c8bcab;--ink:#242322;--orange:#f1733d;--heading:"Barlow Condensed","Arial Narrow",sans-serif}
+.site-shell,.site-footer{font-family:"IBM Plex Sans",Arial,sans-serif}
+.page-content,.intro{font-size:16.5px;line-height:1.62}
+.site-shell strong,.intro .accent-text{color:var(--ink)}
+.site-shell a,.contact-section>summary{color:var(--accent);font-weight:700}
+.site-shell a:hover,.contact-section>summary:hover{color:#792a11;text-decoration:underline;text-underline-offset:3px}
+.avatar{border:0;border-bottom:3px solid var(--orange);border-radius:0;height:auto}
+.sidebar{font-size:14px}
+.sidebar h2{font:700 27px/1.2 var(--heading);color:var(--ink);margin:12px 0 4px}
+.sidebar-bio,.profile-list li,.profile-list i,.timeline-subtitle,.timeline-note,.placeholder-experience .timeline-title,.site-footer{color:var(--muted)}
+.profile-list a{font-size:13px}
+.page-content h1{display:flex;align-items:center;gap:11px;color:var(--ink);text-transform:uppercase;font:700 27px/1.12 var(--heading);margin:0}
+.page-content h1::before{content:attr(data-number);background:var(--orange);font:700 19px/28px var(--heading);flex:none;width:32px;text-align:center}
+.page-content>.about-title{padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.heading-with-gif{min-height:0;gap:12px;margin:26px 0 18px;padding-bottom:4px;border-color:var(--line)}
+.heading-with-gif .heading-gif{width:64px;height:64px;flex-basis:64px}
+.quote-accent{background:none;border:0;padding:0;margin:26px 0}
+.quote-accent h2{margin:0 0 10px;font:700 24px/1.2 var(--heading);color:var(--ink)}
+.quote-accent ul,.news-list{list-style:none;padding:0;margin:0}
+.quote-accent li{position:relative;padding-left:23px;margin:3px 0}
+.quote-accent li::before{content:"";position:absolute;top:.77em;left:0;width:12px;height:3px;background:var(--orange)}
+.quote-accent .primary-gradient-text{background:none;color:inherit;font-weight:400}
+.contact-section>summary,.contact-section>summary:hover{background:none;border:0;padding:5px 0;font-size:15px}
+.contact-card{background:#fffdf8;border-color:var(--line);box-shadow:none;border-radius:3px}
+.contact-field input,.contact-field textarea{border-color:var(--line);border-radius:2px}
+.contact-field input:focus,.contact-field textarea:focus{outline-color:#e8b49e}
+.contact-actions .btn-accent{background:var(--accent);border-radius:2px}
+.news-list li{padding-left:112px;position:relative}
+.news-list em{position:absolute;left:0;color:var(--accent);font-weight:700;font-style:normal;font-variant-numeric:tabular-nums}
+.news-list .accent-text{color:inherit;font-weight:400}
+.experience-education-grid>div>h2{color:var(--accent);border-color:var(--line);font:700 19px var(--heading)}
+.placeholder-mark{background:#e9e3d8;color:var(--muted)}
+.site-footer{border-color:var(--line)}
+@media(max-width:600px){
+  .site-shell{padding:0 16px;margin-top:24px}
+  .sidebar{grid-template-columns:90px minmax(0,1fr);column-gap:14px}
+  .avatar{width:90px}
+  .sidebar h2{margin-top:0}
+  .page-content,.intro{font-size:16px}
+  .page-content h1{font-size:23px;gap:8px}
+  .heading-with-gif .heading-gif{width:52px;height:52px;flex-basis:52px}
+  .news-list li{padding-left:0}
+  .news-list em{position:static;display:block}
+}
