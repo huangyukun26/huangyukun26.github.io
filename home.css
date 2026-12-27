@@ -51,3 +51,35 @@ body{background:#f6f3eb;--text:#3a3734;--accent:#ad411c;--muted:#645d55;--line:#
   .news-list li{padding-left:0}
   .news-list em{position:static;display:block}
 }
+
+/* Align the visible marks, accounting for the transparent tail in the BJFU PNG. */
+.education-column .timeline-item{align-items:center;gap:16px}
+.education-column .timeline-content{padding:0}
+.school-logo-wrap{overflow:hidden;isolation:auto}
+.school-logo-wrap .school-logo{position:absolute;top:50%;left:50%;width:auto;height:100%;max-width:none;padding:0;background:transparent;mix-blend-mode:multiply;transform:translate(-50%,-50%)}
+.school-logo-wrap .school-logo[src*="bjfu-logo"]{height:87%;transform:translate(-44.4%,-50%)}
+
+/* Projects, Notes and Awards */
+.page-content>.page-title{border-bottom:1px solid var(--line);padding-bottom:8px}
+.heading-with-gif.page-heading{min-height:0;margin:0}
+.page-content .page-subtitle{margin:12px 0 24px;color:var(--muted)}
+.paper-box,.paper-box:hover{padding:23px 0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;transform:none}
+.paper-box-text,.paper-box-image{min-width:0}
+.paper-box-text h3{font:700 25px/1.2 var(--heading);color:var(--ink)}
+.paper-box-text p{color:var(--text);font-size:16px}
+.paper-box .badge{position:static;display:inline-block;vertical-align:top;background:var(--orange);color:var(--ink);padding:2px 9px;border-radius:0;font:700 15px/1.4 var(--heading);letter-spacing:.035em;text-transform:uppercase}
+.paper-box .project-preview-image,.opengl-preview,.project-preview,.cv4e-cover{border-radius:0;border-color:var(--line)}
+.paper-box-image{line-height:1.5}
+.paper-box-image>.badge{display:table}
+.inner-tag-badge{font:700 13px/1.45 "IBM Plex Sans",sans-serif;border:0;border-radius:0;padding:2px 7px;background:#ebe5d8;color:#554f46}
+.site-shell .paper-box .btn-accent{display:inline-flex;align-items:center;gap:7px;margin:6px 14px 0 0;padding:5px 0;background:none;border-radius:0;color:var(--accent)!important;font:700 15px/1.4 "IBM Plex Sans",sans-serif}
+.paper-box .btn-accent:hover{text-decoration:underline;text-underline-offset:4px}
+.award-actions{margin-top:6px;gap:0 8px}
+.shader-preview{height:145px;display:grid;place-items:center;color:#efc668;background:#1c2024;font-size:52px;border-bottom:4px solid #68b6b2}
+.opengl-preview:before{background:#9bcac1;color:#1c2024}
+.certificate-dialog{background:#f6f3eb;border-radius:5px;font-family:"IBM Plex Sans",sans-serif}
+.certificate-topbar h2{font:700 22px/1.2 var(--heading)}
+.certificate-frame,.certificate-close{border-radius:2px;border-color:var(--line)}
+.certificate-caption,.certificate-close{color:var(--muted)}
+.certificate-close:hover{background:#ede5d7}
+@media(max-width:850px){.paper-box{gap:16px}.paper-box-image{width:100%}}
